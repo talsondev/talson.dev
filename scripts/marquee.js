@@ -29,26 +29,20 @@ function initTechStackMarquee() {
   }
 
   function syncScrollFromVirtual() {
-    // Use transform instead of scrollLeft to avoid layout recalculation
-    // This keeps the animation on the GPU
-    track.style.transform = `translateX(-${virtualOffset}px)`;
+      marquee.scrollLeft = virtualOffset;
   }
 
   function tick(now) {
-    const dt = now - lastTime;
-    lastTime = now;
+      const dt = now - lastTime;
+      lastTime = now;
 
-    if (running) {
-      virtualOffset = normalizeOffset(virtualOffset + speed * dt);
-      syncScrollFromVirtual();
-    }
+      if (running) {
+          virtualOffset = normalizeOffset(virtualOffset + speed * dt);
+          syncScrollFromVirtual();
+      }
 
-    rafId = requestAnimationFrame(tick);
+      rafId = requestAnimationFrame(tick);
   }
-
-  // Ensure track can use transform
-  track.style.perspective = 'none';
-  marquee.style.overflow = 'hidden';
 
   marquee.addEventListener("mouseenter", () => {
     running = false;
@@ -68,7 +62,6 @@ function initTechStackMarquee() {
       running = false;
       virtualOffset = normalizeOffset(virtualOffset + delta);
       syncScrollFromVirtual();
-      running = true;  // Resume animation after wheel input
     },
     { passive: false }
   );

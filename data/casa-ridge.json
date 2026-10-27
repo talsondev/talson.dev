@@ -23,6 +23,7 @@
   "heroBackgroundImage": "/assets/casa-ridge/website.jpeg",
   "heroBackgroundVideo": "/assets/casa-ridge/website.mp4",
   "colorPrimary": "#1A1A1A",
+  "colorCompany": "#e9e4da",
   "colorSecondary": "#000000",
   "colorAccent": "#EAE3D9",
   "category": "Architecture",

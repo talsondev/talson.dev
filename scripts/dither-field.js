@@ -7,7 +7,7 @@ void main() {
 `;
 
 const fragmentShader = `
-precision highp float;
+precision lowp float;
 
 uniform vec3  uColor;
 uniform vec2  uResolution;
@@ -35,10 +35,10 @@ float Bayer2(vec2 a) {
 #define Bayer4(a) (Bayer2(.5*(a))*0.25 + Bayer2(a))
 #define Bayer8(a) (Bayer4(.5*(a))*0.25 + Bayer2(a))
 
-#define FBM_OCTAVES     5
-#define FBM_LACUNARITY  1.25
-#define FBM_GAIN        1.
-#define FBM_SCALE       4.0
+#define FBM_OCTAVES     6
+#define FBM_LACUNARITY  1.5
+#define FBM_GAIN        0.65
+#define FBM_SCALE       8.0
 
 float hash11(float n) { return fract(sin(n)*43758.5453); }
 
@@ -84,16 +84,6 @@ float fbm2(vec2 uv, float t)
     }
 
     return sum * 0.5 + 0.5;
-}
-
-
-float maskTriangle(vec2 p, vec2 id, float cov) {
-    bool flip = mod(id.x + id.y, 2.0) > 0.5;
-    if (flip) p.x = 1.0 - p.x;
-    float r = sqrt(cov);
-    float d  = p.y - r*(1.0 - p.x);
-    float aa = fwidth(d);
-    return cov * clamp(0.5 - d/aa, 0.0, 1.0);
 }
 
 float maskDiamond(vec2 p, float cov) {
@@ -171,7 +161,7 @@ void main() {
     warpedUv += cursorSide * sin(dot(uv - mouseUv, cursorSide) * 120.0 + uTime * 8.0) * cursorWake * 0.012;
 
     float feed = fbm2(warpedUv, uTime * 0.05 + turbulence * 0.08);
-    feed = feed * 0.65 - 0.42;
+    feed = feed * 1.0 - 0.35;  // Increase amplitude for more visible pattern
 
     float wakeMask = clamp(wakeField * 0.7 + cursorWake * 0.25, 0.0, 1.0);
     float wakeRim = smoothstep(0.03, 0.18, wakeMask) * (1.0 - smoothstep(0.32, 0.75, wakeMask));
@@ -183,8 +173,19 @@ void main() {
 
     float coverage = bw;
     float M;
-    if      (uShapeType == SHAPE_DIAMOND)  M = maskDiamond(pixelUV, coverage);
-    else                                   M = coverage;
+    
+    if (uShapeType == SHAPE_DIAMOND) {
+        // Create diamond patterns instead of individual diamonds
+        // by scaling up the pixel grid to form diamond formations
+        vec2 diamondGridId = floor(pixelId / 2.0);
+        vec2 diamondGridUV = fract(pixelId / 2.0);
+        
+        // Create diamond-shaped cluster pattern
+        float diamondPattern = abs(diamondGridUV.x - 0.5) + abs(diamondGridUV.y - 0.5);
+        M = maskDiamond(diamondGridUV, coverage) * step(diamondPattern, 0.7);
+    } else {
+        M = coverage;
+    }
 
     vec3 color = uColor;
     fragColor = vec4(color, M);
@@ -214,7 +215,9 @@ if (!gl) {
 }
 
 const renderer = new THREE.WebGLRenderer({ canvas, context: gl, antialias: false });
-renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+// The dither pattern is chunky and upscaled with integer multiples, so device
+// pixel ratio would only break the 1:1 buffer mapping and distort cell shapes.
+renderer.setPixelRatio(1);
 bg.appendChild(canvas);
 
 const MAX_WAKE = 24;
@@ -244,14 +247,26 @@ const material = new THREE.ShaderMaterial({
 scene.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), material));
 
 function resize() {
-  const width = bg.clientWidth || window.innerWidth;
-  const height = bg.clientHeight || window.innerHeight;
+  const displayWidth = bg.clientWidth || window.innerWidth;
+  const displayHeight = bg.clientHeight || window.innerHeight;
 
-  renderer.setSize(width, height, false);
+  // Integer downscale factor: buffer is an exact 1/2 (or 1/3) of the display
+  // size so the pixelated upscale is uniform — no blur, no stretch.
+  const factor = displayWidth > 2560 || displayHeight > 1440 ? 3 : 2;
+  const renderWidth = Math.max(1, Math.floor(displayWidth / factor));
+  const renderHeight = Math.max(1, Math.floor(displayHeight / factor));
+
+  renderer.setSize(renderWidth, renderHeight, false);
   uniforms.uResolution.value.set(canvas.width, canvas.height);
 }
 
 window.addEventListener('resize', resize);
+
+// The element is absolutely positioned against the body, so its height changes
+// when async content (projects, fonts) grows the page. Re-fit the buffer then,
+// otherwise the canvas gets vertically stretched.
+const resizeObserver = new ResizeObserver(resize);
+resizeObserver.observe(bg);
 resize();
 
 let wakeIndex = 0;

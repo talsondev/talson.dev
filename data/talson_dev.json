@@ -24,6 +24,7 @@
   "logoImage": "/assets/t.svg",
   "heroBackgroundImage": "/assets/talson_dev/website.jpeg",
   "colorPrimary": "#fffcf5",
+  "colorCompany": "#151515",
   "colorSecondary": "#bcad86",
   "colorAccent": "#95d49b",
   "typography": "placeholder",

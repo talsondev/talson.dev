@@ -3,7 +3,7 @@
   "slug": "kevduit",
   "title": "Kevduit.com",
   "company": "DUIT Media Inc.",
-  "status": "In-Dev",
+  "status": "Live",
   "liveUrl": "https://kevduit.com/",
   "tagline": "A \"Small\" Update",
   "problem": "Content Creator Kevin \"Kevduit\" wanted to update his site to have a better \"Where is Minerva?\" page. Part of this change was moving from Wordpress to have more control over advertising and content as well as website look.",
@@ -26,6 +26,7 @@
   "colorAccent": "#ff6f1c",
   "colorSecondary": "#1e1e1e",
   "colorPrimary": "#767676",
+  "colorCompany": "#f5f1ea",
   "category": "Gaming",
   "completionDate": "May 2026"
 }

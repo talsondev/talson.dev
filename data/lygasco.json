@@ -22,6 +22,7 @@
   "logoImage": "/assets/lygasco/logo.avif",
   "heroBackgroundImage": "/assets/lygasco/hero.webp",
   "colorPrimary": "#973131",
+  "colorCompany": "#e9e4da",
   "colorSecondary": "#131925",
   "colorAccent": "#e0a75e",
   "category": "Print",

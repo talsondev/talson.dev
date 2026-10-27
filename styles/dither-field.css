@@ -1,23 +1,24 @@
 .dither-field {
-    position: fixed;
-    inset: 0;
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
     z-index: 0;
-    width: 100vw;
-    height: 100vh;
-    min-height: 100svh;
     overflow: hidden;
     pointer-events: auto;
     background: transparent;
     opacity: 0.9;
     mix-blend-mode: multiply;
     contain: layout style paint;
-    /* Isolate all aspects */
 }
 
 .dither-field canvas {
     display: block;
     width: 100%;
     height: 100%;
+    image-rendering: pixelated;
+    image-rendering: crisp-edges;
 }
 
 .dither-field::after {
@@ -43,6 +44,15 @@
     color: var(--text);
     text-align: center;
     font-family: system-ui, sans-serif;
+}
+
+html {
+    height: 100%;
+}
+
+body {
+    position: relative;
+    min-height: 100vh;
 }
 
 header,

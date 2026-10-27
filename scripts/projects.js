@@ -1,3 +1,5 @@
+import { openProjectWindow } from "./project-window.js";
+
 function escapeHtml(s) {
     if (s == null) return "";
     return String(s)
@@ -89,22 +91,34 @@ function resolveCardColors(raw) {
         raw.colorAccent || raw.accentColor || palette.accent || arrayPalette[2]
     );
 
+    const company = safeCssColor(raw.colorCompany || palette.company || "");
+
     const textIdle = resolveTextPalette(primary || secondary || "");
     const hoverSurface = secondary || primary || "";
     const textHover = resolveTextPalette(hoverSurface);
 
     const modalBg = secondary || primary || "rgba(255, 252, 245, 0.96)";
-    const toolbarBg = secondary || modalBg;
+    const toolbarBg = primary || secondary || modalBg;
+    const bodyPalette = resolveTextPalette(modalBg);
+    const toolbarPalette = resolveTextPalette(toolbarBg);
+    const companyPalette = resolveTextPalette(company || modalBg);
     return {
         primary,
         secondary,
         accent,
         modalBg,
         toolbarBg,
+        companyBg: company,
         text: textIdle.text,
         muted: textIdle.muted,
         textHover: textHover.text,
         mutedHover: textHover.muted,
+        bodyText: bodyPalette.text,
+        bodyMuted: bodyPalette.muted,
+        toolbarText: toolbarPalette.text,
+        toolbarMuted: toolbarPalette.muted,
+        companyText: companyPalette.text,
+        companyMuted: companyPalette.muted,
     };
 }
 
@@ -129,6 +143,57 @@ function stackLine(project) {
     if (!s) return "";
     if (Array.isArray(s)) return s.join(", ");
     return String(s);
+}
+
+const TAG_KINDS = [
+    ["lang", ["html", "css", "scss", "js", "javascript", "typescript", "ts", "python", "c#", "c++", "java", "sql", "glsl", "wgsl", "bash", "shell"]],
+    ["framework", ["astro", "react", "next.js", "nextjs", "eleventy", "11ty", "svelte", "vue", "tailwindcss", "tailwind", "node", "node.js", "express", "fastify", "prisma", "three.js", "gsap", "motion", "motion.dev", "sanity"]],
+    ["deploy", ["netlify", "vercel", "render", "github pages", "cloudflare", "docker"]],
+    ["method", ["user research", "iterative design", "market analysis", "competition analysis", "wireframing", "prototyping", "usability testing", "persona", "style guide"]],
+];
+
+function tagKind(label) {
+    const s = String(label).toLowerCase().trim();
+    for (const [kind, list] of TAG_KINDS) {
+        if (list.includes(s)) return kind;
+    }
+    return "tool";
+}
+
+/* Brand colours per technology, kept separate from each project's own palette. */
+const BRAND_COLORS = {
+    "html": "#e34f26", "css": "#1572b6", "scss": "#cc6699",
+    "js": "#f7df1e", "javascript": "#f7df1e", "typescript": "#3178c6", "ts": "#3178c6",
+    "python": "#3776ab", "c#": "#68217a", "c++": "#00599c", "java": "#f89820", "sql": "#336791",
+    "astro": "#ff5d01", "react": "#61dafb", "next.js": "#111111", "nextjs": "#111111",
+    "eleventy": "#222222", "11ty": "#222222", "svelte": "#ff3e00", "vue": "#42b883",
+    "tailwindcss": "#38bdf8", "tailwind": "#38bdf8", "node": "#339933", "node.js": "#339933",
+    "express": "#444444", "fastify": "#111111", "prisma": "#5a67d8", "three.js": "#111111",
+    "gsap": "#0ae448", "motion": "#7c5cff", "motion.dev": "#7c5cff",
+    "sanity": "#f03e2f", "netlify": "#00c7b7", "vercel": "#111111", "render": "#46e3b7",
+    "github pages": "#181717", "cloudflare": "#f38020", "docker": "#2496ed",
+    "git": "#f05033", "github": "#181717", "figma": "#a259ff", "codestitch": "#8b5cf6",
+    "mongodb": "#47a248", "postgresql": "#336791", "bash": "#4eaa25",
+};
+
+function tagChips(values) {
+    const list = (Array.isArray(values) ? values : asUrlArray(values)).filter(Boolean);
+    if (!list.length) return "";
+    const chips = list.map((v) => {
+        const label = escapeHtml(String(v).trim());
+        const brand = BRAND_COLORS[String(v).toLowerCase().trim()];
+        return brand
+            ? `<li class="tag tag--${tagKind(v)}" style="--tag:${brand}">${label}</li>`
+            : `<li class="tag tag--${tagKind(v)}">${label}</li>`;
+    });
+    return `<ul class="tag-row">${chips.join("")}</ul>`;
+}
+
+function projectTags(p) {
+    if (p.projectType === "code") {
+        return tagChips([p.primaryLanguage, ...(Array.isArray(p.libraries) ? p.libraries : asUrlArray(p.libraries))].filter(Boolean));
+    }
+    return tagChips(p.stack);
 }
 
 function cardSubtitle(project) {
@@ -211,7 +276,7 @@ function detailBodyWebsite(p) {
             `<dl class="peek-dl">${[
                 listRow("Client", p.company),
                 listRow("Status", p.status),
-                listRow("Stack", p.stack),
+                p.stack ? `<div class="peek-kv"><dt>Stack</dt><dd>${tagChips(p.stack)}</dd></div>` : "",
                 listRow("Key features", p.keyFeatures),
                 listRow("Deployment", p.deployment),
                 listRow("Category", p.category),
@@ -234,7 +299,7 @@ function detailBodyWebsite(p) {
 function detailBodyUx(p) {
     return [
         section("Challenge", paragraphs(p.challenge)),
-        section("Process", paragraphs([p.methods, p.persona, p.keyInsight].filter(Boolean).join("\n\n"))),
+        section("Process", `${tagChips(p.methods)}${paragraphs([p.persona, p.keyInsight].filter(Boolean).join("\n\n"))}`),
         section(
             "Details",
             `<dl class="peek-dl">${[
@@ -314,48 +379,72 @@ function detailBody(project) {
     return detailBodyLegacy(project);
 }
 
-function modalHtml(project, modalId, dialogDomId) {
-    const title = escapeHtml(project.title);
-    const sub = cardSubtitle(project);
-    const stack = stackLine(project);
-    const topNavUrl = primaryLink(project);
-    const topNavLabel = linkLabel(project);
-    const hasHeroVisual = project.heroBackgroundImage || project.heroBackgroundVideo || project.logoImage;
-    const shellClass = topNavUrl ? "peek-shell has-top-trigger" : "peek-shell";
-
-    const scrollClass = hasHeroVisual ? "peek-scroll peek-scroll--hero-bg" : "peek-scroll";
-
-    const heroBackgroundStyle =
-        project.heroBackgroundImage && !isVideoAsset(project.heroBackgroundImage)
-            ? `--project-hero-image:url('${escapeHtml(project.heroBackgroundImage)}');`
-            : "";
-
-    return `
-<dialog id="${escapeHtml(dialogDomId)}" class="peek-panel poppins-regular" data-modal="${escapeHtml(modalId)}" aria-label="${title}">
-  <div class="${shellClass}" data-vt-card style="--project-modal-bg:${escapeHtml(project.cardColors.modalBg || "")};--project-modal-toolbar:${escapeHtml(project.cardColors.toolbarBg || "")};--project-modal-text:${escapeHtml(project.cardColors.text || "")};--project-modal-muted:${escapeHtml(project.cardColors.muted || "")};--project-modal-accent:${escapeHtml(project.cardColors.accent || "")};">
-    ${hasHeroVisual
-        ? `<div class="peek-modal-hero" data-vt-image style="${heroBackgroundStyle}">
-            ${
-                project.heroBackgroundVideo
-                    ? `<video class="peek-modal-video" src="${escapeHtml(project.heroBackgroundVideo)}" muted playsinline autoplay loop preload="metadata" ${project.heroBackgroundImage ? `poster="${escapeHtml(project.heroBackgroundImage)}"` : ""}></video>`
-                    : ""
-            }
-            ${project.logoImage ? `<img class="peek-modal-logo" src="${escapeHtml(project.logoImage)}" alt="${escapeHtml(project.title)} logo" loading="lazy" decoding="async" />` : ""}
-            ${topNavUrl ? `<a class="peek-modal-hover-link" href="${escapeHtml(topNavUrl)}" target="_blank" rel="noopener noreferrer" aria-label="${escapeHtml(topNavLabel)}"></a>` : ""}
-          </div>`
-        : ""}
-    <div class="${scrollClass}">
-      <div class="peek-modal-content">
-        ${sub ? `<p class="peek-modal-sub" data-vt-subtitle>${escapeHtml(sub)}</p>` : ""}
-        ${stack ? `<p class="peek-modal-meta" data-vt-meta>${escapeHtml(stack)}</p>` : ""}
-        <div class="peek-body">${detailBody(project)}</div>
-      </div>
-    </div>
-  </div>
-</dialog>`;
+function windowAddress(project) {
+    const t = project.projectType || "legacy";
+    if (t === "website") return project.liveUrl || project.githubLink || `talson.dev/#${project.slug}`;
+    if (t === "code") return project.repoUrl || project.demoLink || "github.com/talsondev";
+    if (t === "ux") return project.prototypes || project.wireframes || "figma.com/@talson";
+    return project.link || `talson.dev/#${project.slug}`;
 }
 
-function triggerHtml(project, modalId, dialogDomId) {
+function windowCompany(p) {
+    const t = p.projectType || "legacy";
+    let label = p.company || "";
+    let meta = "";
+
+    if (t === "website") {
+        label = label || p.title;
+        meta = p.status || "";
+    } else if (t === "ux") {
+        label = label || p.role || "Case study";
+        meta = p.duration || "";
+    } else if (t === "code") {
+        label = label || "Repository";
+        meta = p.primaryLanguage || "";
+    } else {
+        label = label || p.title;
+    }
+
+    const logo = p.logoImage
+        ? `<img class="proj-win-company-logo" src="${escapeHtml(p.logoImage)}" alt="" loading="lazy" decoding="async" />`
+        : "";
+    if (!label && !logo) return "";
+    const metaChip = meta ? `<span class="proj-win-company-meta">${escapeHtml(meta)}</span>` : "";
+    return `<div class="proj-win-company"><div class="proj-win-company-id">${logo}<span class="proj-win-company-name">${escapeHtml(label)}</span></div>${metaChip}</div>`;
+}
+
+function windowChrome(project) {
+    const t = project.projectType || "legacy";
+
+    if (t === "website") {
+        const tools = [project.category, project.completionDate]
+            .filter(Boolean)
+            .map((v) => `<span class="proj-win-tool">${escapeHtml(v)}</span>`)
+            .join("");
+        return tools ? `<div class="proj-win-chrome proj-win-chrome--site">${tools}</div>` : "";
+    }
+
+    if (t === "code") {
+        const install = project.installCommand || "npm install";
+        return `<div class="proj-win-chrome proj-win-chrome--code">
+            <span class="proj-win-tab is-active">${escapeHtml(project.slug || "readme")}.md</span>
+            <span class="proj-win-tab">setup.sh</span>
+            <code class="proj-win-cmd">$ ${escapeHtml(install)}</code>
+        </div>`;
+    }
+
+    if (t === "ux") {
+        const tools = [project.accessibility]
+            .filter(Boolean)
+            .map((v) => `<span class="proj-win-tool">${escapeHtml(v)}</span>`)
+            .join("");
+        return tools ? `<div class="proj-win-chrome proj-win-chrome--ux">${tools}</div>` : "";
+    }
+
+    return "";
+}
+
+function triggerHtml(project, index) {
     const sub = cardSubtitle(project);
     const stack = stackLine(project);
     const url = primaryLink(project);
@@ -375,7 +464,7 @@ function triggerHtml(project, modalId, dialogDomId) {
         : "";
 
     return `
-<button type="button" class="peek-card-trigger" data-vt-card${primaryAttr}${styleAttr} data-open-modal="${escapeHtml(modalId)}" aria-haspopup="dialog" aria-controls="${escapeHtml(dialogDomId)}">
+<button type="button" class="peek-card-trigger" data-vt-card${primaryAttr}${styleAttr} data-open-window data-project-index="${index}" aria-haspopup="dialog">
   ${media}
   <span class="peek-card-type" data-vt-type>${escapeHtml(project.projectType || "project")}</span>
   ${slugLine}
@@ -457,17 +546,45 @@ async function loadProjects() {
         const rawProjects = await fetchProjectSources();
         const data = rawProjects.map(normalizeProject).filter(Boolean);
 
-        const blocks = data.map((project, i) => {
-            const modalId = `project-${i}`;
-            const dialogDomId = `project-dialog-${i}`;
-            return triggerHtml(project, modalId, dialogDomId) + modalHtml(project, modalId, dialogDomId);
-        });
-
-        mount.innerHTML = blocks.join("");
+        data.forEach((project, i) => projectRegistry.set(String(i), project));
+        mount.innerHTML = data.map((project, i) => triggerHtml(project, i)).join("");
     } catch (err) {
         console.error("Failed to load projects:", err);
         mount.innerHTML = `<p class="peek-error">Projects could not be loaded.</p>`;
     }
 }
+
+const projectRegistry = new Map();
+
+function openWindowFor(project, opener) {
+    openProjectWindow({
+        title: escapeHtml(project.title),
+        address: escapeHtml(windowAddress(project)),
+        company: windowCompany(project),
+        type: project.projectType || "legacy",
+        chrome: windowChrome(project),
+        tags: projectTags(project),
+        body: detailBody(project),
+        colors: project.cardColors,
+        opener,
+    });
+}
+
+document.addEventListener("click", (e) => {
+    const trigger = e.target instanceof Element ? e.target.closest("[data-open-window]") : null;
+    if (!trigger) return;
+
+    if (e.target.closest("[data-no-modal]")) {
+        const url = trigger.dataset.primaryUrl;
+        if (url) window.open(url, "_blank", "noopener noreferrer");
+        return;
+    }
+
+    const project = projectRegistry.get(trigger.dataset.projectIndex);
+    if (project) {
+        e.preventDefault();
+        openWindowFor(project, trigger);
+    }
+});
 
 loadProjects();
