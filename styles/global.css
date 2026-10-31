@@ -916,6 +916,37 @@ dialog.peek-panel {
     gap: 0.7rem;
 }
 
+.experience-intro {
+    margin: 0.2rem 0 0;
+    font-size: 0.85rem;
+    color: rgba(255, 252, 245, 0.6);
+}
+
+/* Single-block skills list (source page). Overrides the global flex ul reset. */
+.skills-list {
+    margin: 0.6rem 0 0;
+    padding: 0 0 0 1.2rem;
+    display: grid;
+    gap: 0.5rem;
+    list-style: disc;
+    align-items: start;
+}
+
+.skills-list li {
+    font-size: 0.85rem;
+    line-height: 1.5;
+    color: rgba(255, 252, 245, 0.85);
+}
+
+.skills-list li::marker {
+    color: var(--accent);
+}
+
+.skills-list li strong {
+    color: #fffcf5;
+    font-weight: 600;
+}
+
 .experience-item {
     border: 1px solid rgba(255, 252, 245, 0.14);
     background: rgba(255, 252, 245, 0.05);
