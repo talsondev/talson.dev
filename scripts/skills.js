@@ -18,6 +18,7 @@ function tokensOf(project) {
         ...(Array.isArray(project.stack) ? project.stack : []),
         ...(Array.isArray(project.libraries) ? project.libraries : []),
         ...(Array.isArray(project.methods) ? project.methods : []),
+        ...(Array.isArray(project.keyFeatures) ? project.keyFeatures : []),
         project.accessibility,
         project.deployment,
         project.projectType,

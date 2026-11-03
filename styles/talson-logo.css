@@ -146,6 +146,12 @@ body.logo-ready #hero-p1 {
   transform: none;
 }
 
+#hero-p1 {
+    text-align: justify;
+    text-justify: inter-word;
+    text-wrap: pretty;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html.logo-intro,
   html.logo-intro body {

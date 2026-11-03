@@ -112,7 +112,7 @@
         {
           "name": "UI Systems",
           "years": 2,
-          "keywords": ["shadcn", "tailwind", "tailwindcss", "codestitch"]
+          "keywords": ["shadcn", "tailwind", "tailwindcss", "codestitch", "uisystem"]
         },
         {
           "name": "Figma",
@@ -141,14 +141,15 @@
         },
         {
           "name": "Accessibility",
-          "years": 2,
+          "years": 3,
           "keywords": ["wcag", "accessibility", "a11y"],
-          "types": ["ux"]
+          "types": ["ux"],
+          "fields": ["accessibility"]
         },
         {
           "name": "User Research",
           "years": 2,
-          "keywords": ["research", "persona", "user"],
+          "keywords": ["research", "persona"],
           "types": ["ux"],
           "fields": ["persona", "keyInsight"]
         },

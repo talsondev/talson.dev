@@ -61,3 +61,10 @@ footer {
     position: relative;
     z-index: 1;
 }
+
+/* The fixed contact card lives inside the header — raise the header's
+   stacking context above main content or the card's own z-index is scoped
+   to z-index 1 and gets buried under the page. */
+header {
+    z-index: 40;
+}
