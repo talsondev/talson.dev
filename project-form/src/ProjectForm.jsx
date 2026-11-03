@@ -75,6 +75,29 @@ const fieldConfig = {
     { name: "colorAccent", placeholder: "Accent color (optional)", type: "input" },
     { name: "colorCompany", placeholder: "Company band color (optional)", type: "input" },
   ],
+  "design-system": [
+    { name: "title", placeholder: "Design System Name *", type: "input" },
+    { name: "slug", placeholder: "Slug (optional, e.g. talson-ui)", type: "input" },
+    { name: "company", placeholder: "Company / Team", type: "input" },
+    { name: "status", placeholder: "Status (Live, In-Dev)", type: "input" },
+    { name: "version", placeholder: "Version (e.g. 1.0.0)", type: "input" },
+    { name: "docsUrl", placeholder: "Documentation / Storybook URL", type: "input" },
+    { name: "repoUrl", placeholder: "Repository URL", type: "input" },
+    { name: "tagline", placeholder: "Short Tagline", type: "input" },
+    { name: "overview", placeholder: "Overview", type: "textarea" },
+    { name: "principles", placeholder: "Design Principles (comma separated)", type: "input" },
+    { name: "foundations", placeholder: "Foundations / Tokens (comma separated)", type: "input" },
+    { name: "stack", placeholder: "Stack (comma separated)", type: "input" },
+    { name: "collection", placeholder: "Collection — one folder per block:\nFolder name | folder description\nFile.ext | language | file description\n<code lines>\n---\nFolder2 | description2\nFile2.ext | language2", type: "textarea" },
+    { name: "snippets", placeholder: "Code snippets — one per block:\nLabel | language\n<code lines>\n---\nLabel2 | language2\n<code2>", type: "textarea" },
+    { name: "guidelines", placeholder: "Usage Guidelines", type: "textarea" },
+    { name: "heroBackgroundImage", placeholder: "Preview image path (optional)", type: "input" },
+    { name: "logoImage", placeholder: "Logo image path (optional)", type: "input" },
+    { name: "colorPrimary", placeholder: "Primary color (optional)", type: "input" },
+    { name: "colorSecondary", placeholder: "Secondary color (optional)", type: "input" },
+    { name: "colorAccent", placeholder: "Accent color (optional)", type: "input" },
+    { name: "colorCompany", placeholder: "Company band color (optional)", type: "input" },
+  ],
 };
 
 const commaSeparatedFields = [
@@ -83,6 +106,8 @@ const commaSeparatedFields = [
   "gallery",
   "methods",
   "libraries",
+  "principles",
+  "foundations",
 ];
 
 /* Snippets textarea format: blocks separated by ---, first line "Label | language". */
@@ -98,6 +123,34 @@ function parseSnippets(raw) {
       const code = lines.join("\n").trim();
       if (!code) return null;
       return { label: label || "Snippet", language, code };
+    })
+    .filter(Boolean);
+}
+
+/* Collection textarea format: folders separated by ---, first line "Folder | description".
+   File lines are "FileName | language | description"; other lines become that file's code. */
+function parseCollection(raw) {
+  return String(raw || "")
+    .replace(/\r/g, "")
+    .split(/\n-{3,}\n/)
+    .map((block) => {
+      const lines = block.split("\n");
+      const head = (lines.shift() || "").split("|");
+      const name = (head[0] || "").trim();
+      const description = (head[1] || "").trim();
+      if (!name) return null;
+
+      const files = [];
+      lines.forEach((line) => {
+        if (line.includes("|")) {
+          const parts = line.split("|").map((s) => s.trim());
+          files.push({ name: parts[0], language: parts[1] || "", description: parts[2] || "", code: "" });
+        } else if (files.length && line.trim()) {
+          files[files.length - 1].code = `${files[files.length - 1].code}${files[files.length - 1].code ? "\n" : ""}${line}`;
+        }
+      });
+
+      return { name, description, files };
     })
     .filter(Boolean);
 }
@@ -165,6 +218,10 @@ export default function ProjectForm() {
       newProject.snippets = parseSnippets(newProject.snippets);
     }
 
+    if (newProject.collection) {
+      newProject.collection = parseCollection(newProject.collection);
+    }
+
     setProjects([...projects, newProject]);
     setForm({});
   };
@@ -192,6 +249,9 @@ export default function ProjectForm() {
         </label>
         <label>
           <input type="radio" value="code" checked={projectType === "code"} onChange={handleTypeChange} /> Code/Git Repo
+        </label>
+        <label>
+          <input type="radio" value="design-system" checked={projectType === "design-system"} onChange={handleTypeChange} /> Design System
         </label>
       </div>
 
@@ -284,6 +344,25 @@ export default function ProjectForm() {
                 <p><strong>Snippets:</strong> {p.snippets.map((s) => s.label).join(", ")}</p>
               )}
               {p.demoLink && <a href={p.demoLink} target="_blank" rel="noreferrer">Live Demo</a>}
+              {p.repoUrl && (
+                <>
+                  {" | "}
+                  <a href={p.repoUrl} target="_blank" rel="noreferrer">Repository</a>
+                </>
+              )}
+            </div>
+          )}
+
+          {p.projectType === "design-system" && (
+            <div style={{ fontSize: "0.9rem" }}>
+              {p.version && <p><strong>Version:</strong> v{p.version}</p>}
+              {Array.isArray(p.collection) && p.collection.length > 0 && (
+                <p><strong>Collection:</strong> {p.collection.map((f) => `${f.name} (${f.files.length})`).join(", ")}</p>
+              )}
+              {Array.isArray(p.foundations) && p.foundations.length > 0 && (
+                <p><strong>Foundations:</strong> {p.foundations.join(", ")}</p>
+              )}
+              {p.docsUrl && <a href={p.docsUrl} target="_blank" rel="noreferrer">Docs</a>}
               {p.repoUrl && (
                 <>
                   {" | "}

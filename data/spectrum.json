@@ -18,7 +18,9 @@
     "Shadcn UI",
     "uploadthing",
     "Clerk",
-    "Stripe"
+    "Stripe",
+    "HTML",
+    "CSS"
   ],
   "keyFeatures": [
     "Dynamic Web App",

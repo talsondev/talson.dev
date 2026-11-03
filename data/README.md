@@ -17,7 +17,7 @@ Skill object fields:
 - `name` (required) — label shown in the UI
 - `years` — number (`2` becomes "2 Years") or a custom string
 - `keywords` — matched against project `stack`, `libraries`, `methods`, `primaryLanguage`, etc.
-- `types` — match `projectType` (`website`, `ux`, `code`)
+- `types` — match `projectType` (`website`, `ux`, `code`, `design-system`)
 - `slugs` — always include these project slugs
 - `fields` — include if the project has a truthy value on any listed field (e.g. `prototypes`)
 - `excludeSlugs` — never link these projects
@@ -52,7 +52,7 @@ or:
 
 These fields can exist on any project type:
 
-- `projectType`: `"website" | "ux" | "code"` (defaults to legacy rendering if omitted)
+- `projectType`: `"website" | "ux" | "code" | "design-system"` (defaults to legacy rendering if omitted)
 - `slug`: slug-safe id used for naming and asset path normalization
 - `title`: display title
 - `logoImage`: logo path or URL
@@ -111,6 +111,41 @@ Websites present the site and the code:
 - **Tech stack** — `stack` as brand-coloured badges
 - **Details** — `company`, `status`, `keyFeatures`, `deployment`, `category`, `completionDate`
 - **Gallery** — `gallery` images
+
+## Design System Schema (`projectType: "design-system"`)
+
+Design systems render a docs-style header plus a **Win98 file explorer** for the component
+collection inside the project window:
+
+- **Header** — `title` + `version` chip, `stack` badges, links: `docsUrl`, `repoUrl`
+- **Overview** — `overview` (falls back to `problem`)
+- **Principles** — `principles` array
+- **Foundations** — `foundations` array rendered as chips
+- **Collection** — `collection` rendered as an interactive two-pane explorer:
+  - left: folders (with file counts)
+  - right: files of the selected folder
+  - below: selected file's `description` + `code` (copyable snippet)
+- **Patterns** — `snippets` (same copyable format as code projects)
+- **Guidelines** — `guidelines`
+
+### Collection format
+
+```json
+"collection": [
+  {
+    "name": "Buttons",
+    "description": "Interactive button variants",
+    "files": [
+      { "name": "Button.jsx", "language": "jsx", "description": "Primary button", "code": "..." },
+      { "name": "button.css", "language": "css", "description": "Button styles" }
+    ]
+  }
+]
+```
+
+`code` is optional — description-only files render without a snippet. See
+`design-system.sample.json` for a working example (not loaded by the site until added to
+`projects.index.json`).
 
 ## Colour system
 

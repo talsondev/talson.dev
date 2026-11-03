@@ -961,3 +961,160 @@
     margin-top: 0.35rem;
     background: color-mix(in srgb, var(--project-modal-text, var(--text)) 7%, transparent);
 }
+
+/* --- Design system: collection explorer --- */
+.proj-ds-version {
+    display: inline-block;
+    vertical-align: middle;
+    margin-left: 0.45rem;
+    padding: 0.12rem 0.5rem;
+    border-radius: 999px;
+    font-family: "JetBrains Mono", monospace;
+    font-size: 0.62rem;
+    letter-spacing: 0.05em;
+    background: color-mix(in srgb, var(--project-modal-accent, var(--accent)) 18%, transparent);
+    color: var(--project-modal-text, var(--text));
+}
+
+.proj-ds-explorer {
+    display: grid;
+    grid-template-columns: minmax(140px, 0.9fr) 1.6fr;
+    border: 1px solid color-mix(in srgb, var(--project-modal-text, var(--text)) 22%, transparent);
+    border-radius: 8px;
+    overflow: hidden;
+    background: color-mix(in srgb, var(--project-modal-text, var(--text)) 4%, transparent);
+}
+
+.proj-ds-tree {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 0.4rem;
+    border-right: 1px solid color-mix(in srgb, var(--project-modal-text, var(--text)) 14%, transparent);
+}
+
+.proj-ds-folder,
+.proj-ds-file {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    width: 100%;
+    padding: 0.34rem 0.5rem;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    font: inherit;
+    font-size: 0.78rem;
+    text-align: left;
+    color: var(--project-modal-text, var(--text));
+    cursor: pointer;
+}
+
+.proj-ds-folder:hover,
+.proj-ds-file:hover {
+    background: color-mix(in srgb, var(--project-modal-text, var(--text)) 9%, transparent);
+}
+
+.proj-ds-folder.is-active,
+.proj-ds-file.is-active {
+    background: color-mix(in srgb, var(--project-modal-accent, var(--accent)) 20%, transparent);
+    font-weight: 600;
+}
+
+.proj-ds-icon {
+    flex: 0 0 auto;
+    color: color-mix(in srgb, var(--project-modal-text, var(--text)) 60%, transparent);
+}
+
+.proj-ds-folder.is-active .proj-ds-icon,
+.proj-ds-file.is-active .proj-ds-icon {
+    color: var(--project-modal-accent, var(--accent));
+}
+
+.proj-ds-folder-name,
+.proj-ds-file-name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.proj-ds-folder-count {
+    margin-left: auto;
+    font-family: "JetBrains Mono", monospace;
+    font-size: 0.62rem;
+    color: color-mix(in srgb, var(--project-modal-text, var(--text)) 55%, transparent);
+}
+
+.proj-ds-pane {
+    padding: 0.6rem;
+}
+
+.proj-ds-pane-desc {
+    margin: 0 0 0.55rem;
+    font-size: 0.74rem;
+    line-height: 1.5;
+    color: color-mix(in srgb, var(--project-modal-text, var(--text)) 65%, transparent);
+}
+
+.proj-ds-file-list {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.proj-ds-file-lang {
+    margin-left: auto;
+    font-family: "JetBrains Mono", monospace;
+    font-size: 0.6rem;
+    letter-spacing: 0.04em;
+    text-transform: lowercase;
+    color: color-mix(in srgb, var(--project-modal-text, var(--text)) 50%, transparent);
+}
+
+.proj-ds-empty {
+    margin: 0;
+    font-size: 0.74rem;
+    color: color-mix(in srgb, var(--project-modal-text, var(--text)) 50%, transparent);
+}
+
+.proj-ds-details {
+    margin-top: 0.7rem;
+}
+
+.proj-ds-detail-desc {
+    margin: 0 0 0.5rem;
+    font-size: 0.85rem;
+    line-height: 1.55;
+    color: var(--project-modal-text, var(--text));
+}
+
+.proj-ds-snippet {
+    margin-top: 0;
+}
+
+.proj-ds-principles {
+    margin: 0;
+    padding-left: 1.1rem;
+    display: grid;
+    gap: 0.3rem;
+    font-size: 0.85rem;
+    line-height: 1.55;
+    color: var(--project-modal-text, var(--text));
+}
+
+@media (max-width: 560px) {
+    .proj-ds-explorer {
+        grid-template-columns: 1fr;
+    }
+
+    .proj-ds-tree {
+        flex-direction: row;
+        flex-wrap: wrap;
+        border-right: 0;
+        border-bottom: 1px solid color-mix(in srgb, var(--project-modal-text, var(--text)) 14%, transparent);
+    }
+
+    .proj-ds-folder {
+        width: auto;
+    }
+}

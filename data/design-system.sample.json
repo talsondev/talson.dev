@@ -1,0 +1,85 @@
+{
+  "projectType": "design-system",
+  "slug": "talson-ui",
+  "title": "Talson UI",
+  "company": "talson.dev",
+  "status": "In-Dev",
+  "version": "0.1.0",
+  "tagline": "A personal design system built in the open",
+  "overview": "Talson UI is a hand-rolled design system for my own products. It codifies the Win98-inspired visual language used across talson.dev into reusable foundations, components, and patterns so new pages can be assembled from finished parts instead of re-invented styles.",
+  "principles": [
+    "Ship real components, not abstract specs",
+    "Every component documents its own states",
+    "Nostalgic chrome, modern mechanics",
+    "Copyable code over screenshots"
+  ],
+  "foundations": [
+    "Color tokens",
+    "Type scale",
+    "Spacing (4px base)",
+    "Bevel & shadow system",
+    "Focus states"
+  ],
+  "stack": [
+    "HTML",
+    "CSS",
+    "JavaScript"
+  ],
+  "collection": [
+    {
+      "name": "Buttons",
+      "description": "Interactive button variants and their pressed/active states.",
+      "files": [
+        {
+          "name": "win98-button.css",
+          "language": "css",
+          "description": "Raised bevel button that inverts its bevel on :active — the core Win98 affordance.",
+          "code": ".win-btn {\n  border: 2px solid;\n  border-color: #fff #808080 #808080 #fff;\n  background: #c0c0c0;\n  box-shadow: 1px 1px 0 0 #000;\n}\n\n.win-btn:active {\n  border-color: #808080 #fff #fff #808080;\n  box-shadow: none;\n}"
+        },
+        {
+          "name": "win98-button.html",
+          "language": "html",
+          "description": "Markup pattern for a standard window button."
+        }
+      ]
+    },
+    {
+      "name": "Windows",
+      "description": "The window chrome: title bars, status bars, viewports.",
+      "files": [
+        {
+          "name": "win98-window.css",
+          "language": "css",
+          "description": "Outer window frame with beveled borders and the green gradient title bar.",
+          "code": ".window {\n  background: #c0c0c0;\n  border: 2px solid;\n  border-color: #fff #808080 #808080 #fff;\n  box-shadow: 1px 1px 0 0 #000;\n  display: flex;\n  flex-direction: column;\n}"
+        }
+      ]
+    },
+    {
+      "name": "Forms",
+      "description": "Text inputs, sunken fields, and address-bar patterns.",
+      "files": [
+        {
+          "name": "win98-input.css",
+          "language": "css",
+          "description": "Sunken (inset) input styling — the inverse bevel of the button.",
+          "code": ".win-input {\n  background: #fff;\n  border: 2px solid;\n  border-color: #808080 #fff #fff #808080;\n  padding: 2px 4px;\n}"
+        }
+      ]
+    }
+  ],
+  "snippets": [
+    {
+      "label": "Bevel token mixin",
+      "language": "css",
+      "code": "--bevel-raised: #fff #808080 #808080 #fff;\n--bevel-sunken: #808080 #fff #fff #808080;"
+    }
+  ],
+  "guidelines": "Use raised bevels for anything pressable and sunken bevels for anything that accepts input. Status text belongs in a status bar, never in the title bar. One accent green per window — it marks identity, not interactivity.",
+  "logoImage": "/assets/t.svg",
+  "heroBackgroundImage": "/assets/talson_dev/website.jpeg",
+  "colorPrimary": "#c0c0c0",
+  "colorSecondary": "#808080",
+  "colorAccent": "#18a153",
+  "colorCompany": "#0a0e0c"
+}

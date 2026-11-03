@@ -13,6 +13,8 @@ Small React helper app for generating project JSON files used by the portfolio s
 - `ux` — product landing-page flow (hero media, challenge, research, outcome, explore links)
 - `code` — recruiter-friendly structure: demo/source links, problem, stack badges, role &
   decisions, impact, copyable code snippets
+- `design-system` — docs-style header (version, principles, foundations) plus a Win98 file
+  explorer for the component `collection` (folders → files → description + copyable code)
 
 Each type has type-specific fields in `src/ProjectForm.jsx`.
 
@@ -33,6 +35,18 @@ First line is `Label | language`, remaining lines are the code. Exported as:
 
 ```json
 "snippets": [{ "label": "...", "language": "...", "code": "..." }]
+```
+
+## Collection textarea (design-system)
+
+One folder per block separated by `---`. First line is `Folder name | description`.
+File lines are `FileName | language | description`; any following plain lines become that
+file's code. Exported as:
+
+```json
+"collection": [
+  { "name": "Buttons", "description": "...", "files": [{ "name": "Button.jsx", "language": "jsx", "description": "...", "code": "..." }] }
+]
 ```
 
 ## Recent schema updates reflected in the form

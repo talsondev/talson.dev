@@ -201,6 +201,7 @@ function cardSubtitle(project) {
     if (project.projectType === "website") return project.tagline || project.description || "";
     if (project.projectType === "ux") return project.role || project.challenge || "";
     if (project.projectType === "code") return project.primaryLanguage || project.hardestPart || "";
+    if (project.projectType === "design-system") return project.tagline || project.overview || "";
     return project.description || project.tagline || "";
 }
 
@@ -260,6 +261,8 @@ function galleryBlock(urls) {
 
 const COPY_ICON = `<svg class="proj-snippet-icon" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" focusable="false"><rect x="8" y="8" width="12" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6 16V6a2 2 0 0 1 2-2h10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>`;
 const CHECK_ICON = `<svg class="proj-snippet-icon" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" focusable="false"><path d="M5 12.5 9.5 17 19 7.5" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+const FOLDER_ICON = `<svg class="proj-ds-icon" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" focusable="false"><path d="M3 6a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>`;
+const FILE_ICON = `<svg class="proj-ds-icon" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" focusable="false"><path d="M6 3h8l4 4v14H6V3Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M14 3v4h4" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>`;
 
 function copyButton(label) {
     return `<button type="button" class="proj-snippet-copy" data-copy-snippet aria-label="Copy ${label}">${COPY_ICON}</button>`;
@@ -451,6 +454,101 @@ function detailBodyCode(p) {
     ].join("");
 }
 
+/* Design systems: docs-style header + Win98 explorer for the component collection.
+   Collection schema: [{ name, description, files: [{ name, language, description, code }] }] */
+function collectionExplorer(p) {
+    const folders = (Array.isArray(p.collection) ? p.collection : []).filter((f) => f && f.name);
+    if (!folders.length) return "";
+
+    const tree = folders
+        .map((folder, fi) => {
+            const count = (Array.isArray(folder.files) ? folder.files : []).filter((f) => f && f.name).length;
+            return `<button type="button" class="proj-ds-folder${fi === 0 ? " is-active" : ""}" data-ds-folder="${fi}" aria-pressed="${fi === 0}">
+                ${FOLDER_ICON}
+                <span class="proj-ds-folder-name">${escapeHtml(folder.name)}</span>
+                <span class="proj-ds-folder-count">${count}</span>
+            </button>`;
+        })
+        .join("");
+
+    const panes = folders
+        .map((folder, fi) => {
+            const files = (Array.isArray(folder.files) ? folder.files : []).filter((f) => f && f.name);
+            const rows = files
+                .map((file, si) => {
+                    const active = fi === 0 && si === 0;
+                    return `<button type="button" class="proj-ds-file${active ? " is-active" : ""}" data-ds-file="${fi}-${si}" aria-pressed="${active}">
+                        ${FILE_ICON}
+                        <span class="proj-ds-file-name">${escapeHtml(file.name)}</span>
+                        ${file.language ? `<span class="proj-ds-file-lang">${escapeHtml(file.language)}</span>` : ""}
+                    </button>`;
+                })
+                .join("");
+            return `<div class="proj-ds-pane${fi === 0 ? " is-active" : ""}" data-ds-pane="${fi}"${fi === 0 ? "" : " hidden"}>
+                ${folder.description ? `<p class="proj-ds-pane-desc">${escapeHtml(folder.description)}</p>` : ""}
+                <div class="proj-ds-file-list">${rows || `<p class="proj-ds-empty">Empty folder</p>`}</div>
+            </div>`;
+        })
+        .join("");
+
+    const details = folders
+        .map((folder, fi) =>
+            (Array.isArray(folder.files) ? folder.files : [])
+                .filter((f) => f && f.name)
+                .map((file, si) => {
+                    const active = fi === 0 && si === 0;
+                    const code = file.code
+                        ? `<figure class="proj-snippet proj-ds-snippet">
+    <figcaption class="proj-snippet-head">
+        <span class="proj-snippet-label">${escapeHtml(file.name)}</span>
+        ${file.language ? `<span class="proj-snippet-lang">${escapeHtml(file.language)}</span>` : ""}
+        ${copyButton(`Copy ${file.name}`)}
+    </figcaption>
+    <pre class="proj-snippet-code"><code>${escapeHtml(file.code)}</code></pre>
+</figure>`
+                        : "";
+                    return `<div class="proj-ds-detail${active ? " is-active" : ""}" data-ds-detail="${fi}-${si}"${active ? "" : " hidden"}>
+    ${file.description ? `<p class="proj-ds-detail-desc">${escapeHtml(file.description)}</p>` : ""}
+    ${code}
+</div>`;
+                })
+                .join("")
+        )
+        .join("");
+
+    return `<div class="proj-ds-explorer">
+        <div class="proj-ds-tree" aria-label="Collection folders">${tree}</div>
+        <div class="proj-ds-panes">${panes}</div>
+    </div>
+    <div class="proj-ds-details" role="region" aria-label="Selected file details" aria-live="polite">${details}</div>`;
+}
+
+function detailBodyDesignSystem(p) {
+    const version = p.version ? String(p.version).replace(/^v/i, "") : "";
+    const explorer = collectionExplorer(p);
+    const snippets = snippetBlocks(p);
+    const principles = Array.isArray(p.principles) && p.principles.length
+        ? `<ul class="proj-ds-principles">${p.principles.map((x) => `<li>${escapeHtml(x)}</li>`).join("")}</ul>`
+        : "";
+
+    return [
+        `<header class="proj-readme-header">
+            <h2 class="proj-readme-title">${escapeHtml(p.title)}${version ? ` <span class="proj-ds-version">v${escapeHtml(version)}</span>` : ""}</h2>
+            ${p.stack ? `<div class="proj-readme-badges">${tagChips(p.stack)}</div>` : ""}
+            ${linksSection("Explore", [
+                linkRow("Documentation", p.docsUrl),
+                linkRow("Source code", p.repoUrl),
+            ])}
+        </header>`,
+        section("Overview", paragraphs(p.overview || p.problem)),
+        principles ? section("Principles", principles) : "",
+        Array.isArray(p.foundations) && p.foundations.length ? section("Foundations", tagChips(p.foundations)) : "",
+        explorer ? section("Collection", explorer) : "",
+        snippets ? section("Patterns", snippets) : "",
+        section("Guidelines", paragraphs(p.guidelines)),
+    ].join("");
+}
+
 function detailBodyLegacy(p) {
     return [
         section("About", paragraphs(p.description)),
@@ -475,6 +573,7 @@ function detailBody(project) {
     if (t === "website") return detailBodyWebsite(project);
     if (t === "ux") return detailBodyUx(project);
     if (t === "code") return detailBodyCode(project);
+    if (t === "design-system") return detailBodyDesignSystem(project);
     return detailBodyLegacy(project);
 }
 
@@ -483,6 +582,7 @@ function windowAddress(project) {
     if (t === "website") return project.liveUrl || project.githubLink || `talson.dev/#${project.slug}`;
     if (t === "code") return project.repoUrl || project.demoLink || "github.com/talsondev";
     if (t === "ux") return project.prototypes || project.wireframes || "figma.com/@talson";
+    if (t === "design-system") return project.docsUrl || project.repoUrl || `talson.dev/#${project.slug}`;
     return project.link || `talson.dev/#${project.slug}`;
 }
 
@@ -500,6 +600,9 @@ function windowCompany(p) {
     } else if (t === "code") {
         label = label || "Repository";
         meta = p.primaryLanguage || "";
+    } else if (t === "design-system") {
+        label = label || "Design System";
+        meta = p.version ? `v${String(p.version).replace(/^v/i, "")}` : p.status || "";
     } else {
         label = label || p.title;
     }
@@ -527,6 +630,15 @@ function windowChrome(project) {
             <span class="proj-win-tab is-active">README.md</span>
             <span class="proj-win-tab">${file}</span>
             ${project.primaryLanguage ? `<span class="proj-win-lang">${escapeHtml(project.primaryLanguage)}</span>` : ""}
+        </div>`;
+    }
+
+    if (t === "design-system") {
+        const version = project.version ? String(project.version).replace(/^v/i, "") : "";
+        return `<div class="proj-win-chrome proj-win-chrome--code">
+            <span class="proj-win-tab is-active">overview</span>
+            <span class="proj-win-tab">${escapeHtml(project.slug || "collection")}</span>
+            ${version ? `<span class="proj-win-lang">v${escapeHtml(version)}</span>` : ""}
         </div>`;
     }
 

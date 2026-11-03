@@ -243,7 +243,44 @@ export function openProjectWindow(options) {
     const checkIcon = `<svg class="proj-snippet-icon" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" focusable="false"><path d="M5 12.5 9.5 17 19 7.5" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 
     win.addEventListener("click", (e) => {
-        const btn = e.target instanceof Element ? e.target.closest("[data-copy-snippet]") : null;
+        const target = e.target instanceof Element ? e.target : null;
+        if (!target) return;
+
+        /* Design-system collection explorer: folder selection swaps the file pane. */
+        const folderBtn = target.closest("[data-ds-folder]");
+        if (folderBtn) {
+            const key = folderBtn.getAttribute("data-ds-folder");
+            win.querySelectorAll("[data-ds-folder]").forEach((b) => {
+                const on = b === folderBtn;
+                b.classList.toggle("is-active", on);
+                b.setAttribute("aria-pressed", on ? "true" : "false");
+            });
+            win.querySelectorAll("[data-ds-pane]").forEach((pane) => {
+                const on = pane.getAttribute("data-ds-pane") === key;
+                pane.classList.toggle("is-active", on);
+                pane.hidden = !on;
+            });
+            return;
+        }
+
+        /* File selection swaps the detail panel (description + code snippet). */
+        const fileBtn = target.closest("[data-ds-file]");
+        if (fileBtn) {
+            const key = fileBtn.getAttribute("data-ds-file");
+            win.querySelectorAll("[data-ds-file]").forEach((b) => {
+                const on = b === fileBtn;
+                b.classList.toggle("is-active", on);
+                b.setAttribute("aria-pressed", on ? "true" : "false");
+            });
+            win.querySelectorAll("[data-ds-detail]").forEach((panel) => {
+                const on = panel.getAttribute("data-ds-detail") === key;
+                panel.classList.toggle("is-active", on);
+                panel.hidden = !on;
+            });
+            return;
+        }
+
+        const btn = target.closest("[data-copy-snippet]");
         if (!btn) return;
         const code = btn.closest(".proj-snippet")?.querySelector("code");
         if (!code) return;

@@ -619,8 +619,8 @@ dialog.peek-panel {
     top: 12px;
     left: 12px;
     right: auto;
-    max-height: 48px;
-    max-width: 110px;
+    max-height: 96px;
+    max-width: 220px;
     width: auto;
     height: auto;
     object-fit: contain;

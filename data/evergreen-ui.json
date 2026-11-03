@@ -1,0 +1,33 @@
+{
+  "projectType": "design-system",
+  "slug": "evergreen-ui",
+  "title": "EVERGREEN",
+  "company": "EVERGREEN",
+  "status": "In-Dev",
+  "version": "0.0.1",
+  "docsUrl": "documentationUrl",
+  "repoUrl": "futureRepoUrl",
+  "tagline": "A lightweight, orthogonal UI system.",
+  "overview": "A immediate mode UI system strictly built around orthogonality, using Astro. This UI system is being work on slowly to be compatible with a CMS system (looking into in-static) and easily modifiable within the raw code (like codestitch templates). Performant, SEO optimized, dynamic and interactive components.",
+  "principles": [
+    "Immediate Mode",
+    "Orthogonal",
+    "Performant",
+    "Modern",
+    "Lightweight"
+  ],
+  "foundations": [
+    "Foundations/Tokens"
+  ],
+  "stack": [
+    "Astro",
+    "Typescript",
+    "Canvas API",
+    "Rust"
+  ],
+  "guidelines": "MIT License. Usage instructions.",
+  "logoImage": "/assets/evergreen-ui/logo.svg",
+  "colorPrimary": "#284833",
+  "colorSecondary": "#fcf8f8",
+  "colorAccent": "#b69555"
+}

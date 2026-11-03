@@ -1,0 +1,32 @@
+{
+  "projectType": "ux",
+  "slug": "plata-ux",
+  "title": "Plata",
+  "company": "SAIT",
+  "role": "CTO",
+  "duration": "3 Months",
+  "challenge": "Half of Generation Z lack the necessary financial literacy, fueling a cycle of financial instability and hindering their financial progress and goals.",
+  "methods": [
+    "User Testing",
+    "Feedback Collection",
+    "Feedback Analysis",
+    "Iterative Improvement",
+    "Stakeholder Review",
+    "MoSCoW Matrix"
+  ],
+  "persona": "Financially curious Gen Z first-time money managers who want to learn the basics but won't sit through dense, jargon-heavy lessons to get there.",
+  "keyInsight": "Gen Z will make up one-third of the global population and 27% of the workforce within a year, yet nearly half lack the financial literacy needed to break the cycle of financial instability. With competitors split between free education apps and paid budgeting tools, Plata fills the gap by being a free platform pairing personalized learning with practical money tools for Gen Z.",
+  "usabilityResults": "Our primary research with 35+ Gen Z respondents confirmed both the need and the shape of the solution. Every respondent acknowledged the importance of financial literacy, yet 66.7% said they face hurdles in attaining it, and 61.1% rated their own financial knowledge a middling 3 out of 5 — aware enough to know what they don't know, but without a clear path forward.\n\nJust as importantly, respondents told us how they want to learn: 77.8% want personalized advice, 66.7% asked for simplified, jargon-free language, and 92% preferred short videos and interactive modules over traditional formats. When asked which app features mattered most, they prioritized (1) personalized onboarding, (2) interactive learning modules, and (3) budgeting tools; a ranking that directly drove what we chose to design and build this semester.",
+  "designChanges": "We translated the research directly into Plata's three core features. Personalized Onboarding walks new users from welcome and account creation through phone verification, legal disclaimers, and two personalization questionnaires that tailor the experience before they reach their dashboard. Interactive Learning Modules turn the survey findings into a course library filterable by topic (Business, Debt Management, Investments, Retirement), built around short, engaging video lessons like \"Debt Management with Chris\" and \"Investing with your TFSA,\" with visible course progress. Financial Tools gives users a personalized budgeting dashboard — a monthly budget breakdown by category, plus an activity feed viewable weekly, monthly, quarterly, or yearly.\n\nThe design itself evolved from end-to-end user flows to low-fidelity wireframes to high-fidelity mockups in Plata's green-and-orange brand identity, organized around a five-tab navigation (Home, Tools, Courses, Goals, Social). Building on that foundation, community groups emerged as our next major milestone, with early wireframes already exploring group feeds, posts, and discussions to bring peer learning into the app.",
+  "metric": "App usage duration + frequency, Goal setting, User reviews",
+  "userFlow": "https://www.figma.com/design/a2tWsgE6coTYSqvUXW8WT4/Plata-Design-File?node-id=1-7",
+  "wireframes": "https://www.figma.com/design/a2tWsgE6coTYSqvUXW8WT4/Plata-Design-File?node-id=1-7",
+  "prototypes": "https://www.figma.com/proto/a2tWsgE6coTYSqvUXW8WT4/Plata-Design-File?node-id=1-8&t=I6Hmu6gz2JiulGgS-1",
+  "styleGuide": "https://www.figma.com/design/a2tWsgE6coTYSqvUXW8WT4/Plata-Design-File?node-id=1-9",
+  "heroBackgroundImage": "/assets/plata-ux/hero.avif",
+  "heroBackgroundVideo": "/assets/plata-ux/hero.mp4",
+  "logoImage": "/assets/plata-ux/logo.avif",
+  "colorPrimary": "#90c73e",
+  "colorSecondary": "#000000",
+  "colorAccent": "#f6861f"
+}
