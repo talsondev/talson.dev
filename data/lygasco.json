@@ -5,7 +5,8 @@
   "company": "Neu Digital",
   "status": "Live",
   "liveUrl": "https://lygasco.com/",
-  "problem": "My first project working with Neu Digital. I got to pick out components and work on the website design and then build it out using codestitch html templates",
+  "problem": "During my internship at Neu Digital, Lygas Co needed a clean multi-page marketing site for their print business — something fast to ship, easy for us to maintain, and polished enough to replace an outdated web presence.",
+  "solution": "As my first client project at Neu Digital, I helped refine the layout in design reviews, and built the site in Eleventy with SCSS, using Codestitch templates. The result was a static, multi-page site on Netlify that launched quickly without a heavy CMS.",
   "stack": [
     "HTML",
     "CSS",

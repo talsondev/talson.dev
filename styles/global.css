@@ -112,7 +112,7 @@ dialog.peek-panel {
 }
 
 .peek-card-trigger {
-    border-radius: 2px;
+    border-radius: 12px;
 }
 
 .peek-modal-hero {
@@ -440,19 +440,19 @@ dialog.peek-panel {
     margin: 0;
     padding: 0;
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    /* Equal fr columns: 1 link = full row, 2 links = halves, 3 = thirds. */
+    grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
     gap: 0.65rem;
 }
 
 .peek-links a {
-    position: relative;
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    gap: 0.75rem;
-    min-height: 52px;
-    width: 160px;
-    padding: 0.75rem 0.9rem;
+    justify-content: center;
+    gap: 0.55rem;
+    height: 52px;
+    min-width: 0;
+    padding: 0 1rem;
     color: color-mix(
         in srgb,
         var(--project-modal-accent),
@@ -462,6 +462,7 @@ dialog.peek-panel {
     font-weight: 500;
     border: 1px solid
         color-mix(in srgb, var(--project-modal-accent), transparent 58%);
+    border-radius: 10px;
     background: linear-gradient(
         95deg,
         color-mix(in srgb, var(--project-modal-accent), transparent 88%),
@@ -473,10 +474,20 @@ dialog.peek-panel {
         background 120ms ease;
 }
 
+.peek-links a .peek-link-label {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* Single consistent arrow: nudges in its direction of travel on hover. */
 .peek-links a::after {
     content: "↗";
+    flex: 0 0 auto;
     font-size: 0.9rem;
-    opacity: 1;
+    line-height: 1;
+    color: var(--project-modal-accent);
+    transition: transform 140ms ease;
 }
 
 .peek-links a:hover {
@@ -491,6 +502,10 @@ dialog.peek-panel {
         color-mix(in srgb, var(--project-modal-accent), transparent 80%),
         color-mix(in srgb, var(--project-modal-accent), transparent 90%)
     );
+}
+
+.peek-links a:hover::after {
+    transform: translate(2px, -2px);
 }
 
 .peek-section-links {
@@ -517,10 +532,17 @@ dialog.peek-panel {
 }
 
 #projects-mount {
-    display: flex;
-    flex-direction: column;
-    gap: 0.65rem;
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 0.85rem;
     margin-top: 0.75rem;
+    align-items: stretch;
+}
+
+@media (min-width: 560px) {
+    #projects-mount {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
 }
 
 .peek-card-trigger {
@@ -533,46 +555,88 @@ dialog.peek-panel {
     --project-card-muted-hover: var(--project-card-muted);
     display: flex;
     flex-direction: column;
-    align-items: flex-start;
-    gap: 0.25rem;
+    align-items: stretch;
+    justify-content: flex-start;
+    gap: 0;
     width: 100%;
-    padding: 0.9rem 1rem;
+    height: 100%;
+    min-width: 0;
+    padding: 0;
+    overflow: hidden;
     background: var(--project-card-primary);
     color: var(--project-card-text);
     font: inherit;
     text-align: left;
     cursor: pointer;
-    box-shadow: 0 8px 22px rgba(130, 130, 130, 0.16);
+    border-radius: 12px;
+    border: 1px solid color-mix(in srgb, var(--project-card-text), transparent 86%);
+    box-shadow:
+        0 1px 2px rgba(0, 0, 0, 0.06),
+        0 10px 28px rgba(0, 0, 0, 0.1);
     transition:
-        background 0.15s ease,
-        border-color 0.15s ease,
-        box-shadow 0.15s ease;
+        background 0.18s ease,
+        border-color 0.18s ease,
+        box-shadow 0.18s ease,
+        transform 0.18s ease;
 }
 
 .peek-card-media {
     width: 100%;
-    min-height: 94px;
-    border-radius: 2px;
-    margin-bottom: 0.5rem;
+    aspect-ratio: 16 / 10;
+    min-height: 108px;
+    border-radius: 0;
+    margin: 0;
     position: relative;
+    flex: 0 0 auto;
     background:
         linear-gradient(
             to bottom,
-            color-mix(in srgb, var(--project-card-primary), transparent 99%),
-            var(--project-card-primary)
+            color-mix(in srgb, var(--project-card-primary), transparent 88%) 0%,
+            var(--project-card-primary) 100%
         ),
         var(--project-hero-image, none);
     background-size: cover;
     background-position: center;
+    border-bottom: 1px solid color-mix(in srgb, var(--project-card-text), transparent 90%);
+}
+
+.peek-card-media--empty {
+    background:
+        radial-gradient(
+            circle at 30% 25%,
+            color-mix(in srgb, var(--project-card-accent), transparent 70%),
+            transparent 55%
+        ),
+        linear-gradient(
+            145deg,
+            color-mix(in srgb, var(--project-card-secondary), white 18%),
+            var(--project-card-primary)
+        );
 }
 
 .peek-card-logo {
     position: absolute;
-    top: 10px;
-    left: 10px;
-    max-height: 70%;
-    max-width: 120px;
+    top: 12px;
+    left: 12px;
+    right: auto;
+    max-height: 48px;
+    max-width: 110px;
+    width: auto;
+    height: auto;
     object-fit: contain;
+    filter: drop-shadow(0 2px 8px rgba(0, 0, 0, 0.28));
+}
+
+.peek-card-body {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.3rem;
+    width: 100%;
+    flex: 1 1 auto;
+    padding: 0.85rem 0.95rem 1rem;
+    box-sizing: border-box;
+    min-width: 0;
 }
 
 .peek-card-trigger:hover {
@@ -580,22 +644,24 @@ dialog.peek-panel {
     color: var(--project-card-text-hover);
     border-color: color-mix(
         in srgb,
-        var(--project-card-text-hover),
-        transparent 78%
+        var(--project-card-accent),
+        transparent 55%
     );
-    box-shadow: 0 10px 24px rgba(130, 130, 130, 0.2);
-    transform: none;
-    padding: 0.9rem 1rem;
+    box-shadow:
+        0 2px 4px rgba(0, 0, 0, 0.08),
+        0 14px 32px rgba(0, 0, 0, 0.14);
+    transform: translateY(-3px);
+    padding: 0;
 }
 
 .peek-card-trigger:hover .peek-card-type,
-.peek-card-trigger:hover .peek-card-sub,
-.peek-card-trigger:hover .peek-card-stack {
+.peek-card-trigger:hover .peek-card-sub {
     color: var(--project-card-muted-hover);
 }
 
-.peek-card-trigger:hover .peek-card-footer {
-    color: var(--project-card-accent);
+.peek-card-trigger:focus-visible {
+    outline: 2px solid var(--project-card-accent);
+    outline-offset: 2px;
 }
 
 .peek-card-type {
@@ -607,37 +673,67 @@ dialog.peek-panel {
 }
 
 .peek-card-title {
-    font-size: 1.05rem;
+    font-size: 1.02rem;
     font-weight: 600;
-    margin-top: 0.15rem;
+    line-height: 1.25;
+    margin-top: 0.05rem;
     color: var(--project-card-accent);
 }
 
 .peek-card-sub {
-    font-size: 0.88rem;
+    font-size: 0.82rem;
     line-height: 1.45;
     color: var(--project-card-muted);
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
 }
 
 .peek-card-meta {
-    margin: 0.35rem 0 0;
+    margin: 0.45rem 0 0;
     width: 100%;
 }
 
-.peek-card-stack {
-    font-size: 0.75rem;
-    line-height: 1.4;
+/* Tag pills on cards (same markup as project window). Single line: extra
+   tech collapses into a "+N" chip so tall stacks can't grow the card. */
+.peek-card-meta .tag-row {
+    list-style: none;
+    display: flex;
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    align-items: center;
+    gap: 0.35rem;
+    margin: 0;
+    padding: 0;
+    min-width: 0;
+    width: 100%;
+    overflow: hidden;
+}
+
+.peek-card-meta .tag {
+    --tag: var(--project-card-accent, var(--primary));
+    font-family: "JetBrains Mono", monospace;
+    font-size: 0.62rem;
+    line-height: 1.2;
+    padding: 3px 8px;
+    border-radius: 999px;
+    border: 1px solid color-mix(in srgb, var(--tag) 42%, transparent);
+    background: color-mix(in srgb, var(--tag) 14%, white);
+    color: color-mix(in srgb, var(--tag) 70%, black);
+    flex: 0 1 auto;
+    min-width: 0;
+    max-width: 9rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.peek-card-meta .tag--more {
+    flex: 0 0 auto;
+    border-style: dashed;
+    background: transparent;
     color: var(--project-card-muted);
-}
-
-.peek-card-footer {
-    margin-top: 0.45rem;
-    font-size: 0.8rem;
-    color: var(--project-card-accent);
-}
-
-.peek-card-link {
-    pointer-events: none;
 }
 
 .peek-error {
@@ -922,29 +1018,183 @@ dialog.peek-panel {
     color: rgba(255, 252, 245, 0.6);
 }
 
-/* Single-block skills list (source page). Overrides the global flex ul reset. */
-.skills-list {
-    margin: 0.6rem 0 0;
-    padding: 0 0 0 1.2rem;
-    display: grid;
-    gap: 0.5rem;
-    list-style: disc;
-    align-items: start;
+/* --- Skills tabs --- */
+.skills-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin-top: 0.85rem;
+    padding: 0.2rem;
+    border-radius: 12px;
+    background: rgba(255, 252, 245, 0.05);
+    border: 1px solid rgba(255, 252, 245, 0.1);
 }
 
-.skills-list li {
-    font-size: 0.85rem;
-    line-height: 1.5;
-    color: rgba(255, 252, 245, 0.85);
-}
-
-.skills-list li::marker {
-    color: var(--accent);
-}
-
-.skills-list li strong {
-    color: #fffcf5;
+.skills-tab {
+    flex: 1 1 auto;
+    min-width: 0;
+    height: 34px;
+    padding: 0 0.75rem;
+    margin: 0;
+    border: 1px solid transparent;
+    border-radius: 9px;
+    background: transparent;
+    color: rgba(255, 252, 245, 0.7);
+    font: inherit;
+    font-size: 0.78rem;
     font-weight: 600;
+    letter-spacing: 0.02em;
+    cursor: pointer;
+    justify-content: center;
+    align-items: center;
+    display: inline-flex;
+    transition:
+        background 140ms ease,
+        color 140ms ease,
+        border-color 140ms ease;
+}
+
+.skills-tab:hover,
+.skills-tab:focus-visible {
+    height: 34px;
+    padding: 0 0.75rem;
+    color: #fffcf5;
+    background: rgba(255, 252, 245, 0.08);
+    border-color: rgba(255, 252, 245, 0.12);
+}
+
+.skills-tab.is-active {
+    color: #151515;
+    background: var(--accent);
+    border-color: var(--accent);
+}
+
+.skills-tab.is-active:hover,
+.skills-tab.is-active:focus-visible {
+    color: #151515;
+    background: var(--accent);
+    border-color: var(--accent);
+    height: 34px;
+    padding: 0 0.75rem;
+}
+
+.skills-panels {
+    margin-top: 0.75rem;
+}
+
+.skills-panel {
+    max-height: 14.5rem;
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding-right: 0.15rem;
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in srgb, var(--accent) 55%, transparent) transparent;
+}
+
+.skills-panel::-webkit-scrollbar {
+    width: 6px;
+}
+
+.skills-panel::-webkit-scrollbar-thumb {
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--accent) 50%, transparent);
+}
+
+.skills-panel::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.skills-panel[hidden] {
+    display: none !important;
+}
+
+.skills-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 0.55rem;
+    justify-content: stretch;
+    align-items: stretch;
+}
+
+@media (min-width: 768px) {
+    .skills-panel {
+        max-height: 16.5rem;
+    }
+}
+
+.skill-row {
+    display: grid;
+    gap: 0.4rem;
+    padding: 0.65rem 0.7rem;
+    border-radius: 10px;
+    border: 1px solid rgba(255, 252, 245, 0.1);
+    background: rgba(255, 252, 245, 0.04);
+}
+
+.skill-row-main {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.75rem;
+}
+
+.skill-name {
+    color: #fffcf5;
+    font-size: 0.9rem;
+    font-weight: 600;
+}
+
+.skill-years {
+    flex: 0 0 auto;
+    font-family: "JetBrains Mono", monospace;
+    font-size: 0.68rem;
+    letter-spacing: 0.04em;
+    color: color-mix(in srgb, var(--accent) 70%, #fffcf5);
+    white-space: nowrap;
+}
+
+.skill-projects {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+    align-items: center;
+}
+
+.skill-project {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 26px;
+    padding: 0 0.55rem;
+    margin: 0;
+    border-radius: 999px;
+    border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
+    background: color-mix(in srgb, var(--accent) 14%, transparent);
+    color: #fffcf5;
+    font: inherit;
+    font-size: 0.68rem;
+    font-weight: 500;
+    line-height: 1;
+    cursor: pointer;
+    max-width: 100%;
+}
+
+.skill-project:hover,
+.skill-project:focus-visible {
+    height: 26px;
+    padding: 0 0.55rem;
+    background: color-mix(in srgb, var(--accent) 28%, transparent);
+    border-color: var(--accent);
+    color: #fffcf5;
+}
+
+.skill-project-empty {
+    font-size: 0.72rem;
+    color: rgba(255, 252, 245, 0.45);
+    font-style: italic;
 }
 
 .experience-item {

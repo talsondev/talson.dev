@@ -1,0 +1,165 @@
+{
+  "intro": "Checkout how many years of experience I have with a specific language and which projects use it.",
+  "categories": [
+    {
+      "id": "languages",
+      "label": "Languages",
+      "skills": [
+        {
+          "name": "HTML",
+          "years": 4,
+          "keywords": ["html", "html5"]
+        },
+        {
+          "name": "CSS",
+          "years": 4,
+          "keywords": ["css", "css3"]
+        },
+        {
+          "name": "SCSS",
+          "years": 1,
+          "keywords": ["scss", "sass"]
+        },
+        {
+          "name": "JavaScript",
+          "years": 3,
+          "keywords": ["javascript", "js"]
+        },
+        {
+          "name": "TypeScript",
+          "years": 2,
+          "keywords": ["typescript", "ts"]
+        },
+        {
+          "name": "React",
+          "years": 2,
+          "keywords": ["react"]
+        },
+        {
+          "name": "PostgreSQL",
+          "years": 3,
+          "keywords": ["postgresql"]
+        },
+        {
+          "name": "Express.js",
+          "years": 1,
+          "keywords": ["express"]
+        },
+        {
+          "name": "MySQL",
+          "years": 3,
+          "keywords": ["sql", "mongodb", "mongoose"]
+        },
+        {
+          "name": "SQLite",
+          "years": 1,
+          "keywords": ["sqlite"]
+        },
+        {
+          "name": "Astro",
+          "years": 1,
+          "keywords": ["astro"]
+        },
+        {
+          "name": "Fastify",
+          "years": 1,
+          "keywords": ["fastify"]
+        },
+        {
+          "name": "Prisma",
+          "years": 1,
+          "keywords": ["prisma"]
+        },
+        {
+          "name": "MongoDB",
+          "years": 1,
+          "keywords": ["mongodb"]
+        },
+        {
+          "name": "Rust",
+          "years": 1,
+          "keywords": ["rust"]
+        },
+        {
+          "name": "Swift",
+          "years": 1,
+          "keywords": ["swift"]
+        }
+      ]
+    },
+    {
+      "id": "design",
+      "label": "Design",
+      "skills": [
+        {
+          "name": "Visual Design",
+          "years": 3,
+          "keywords": [],
+          "types": ["website", "ux"]
+        },
+        {
+          "name": "Interaction Design",
+          "years": 3,
+          "keywords": ["motion", "motion.dev", "gsap", "animation"],
+          "types": ["ux"],
+          "slugs": ["talson_dev"]
+        },
+        {
+          "name": "Motion & Animation",
+          "years": 2,
+          "keywords": ["motion", "motion.dev", "gsap", "animation"]
+        },
+        {
+          "name": "UI Systems",
+          "years": 2,
+          "keywords": ["shadcn", "tailwind", "tailwindcss", "codestitch"]
+        },
+        {
+          "name": "Figma",
+          "years": 3,
+          "keywords": ["figma"],
+          "slugs": ["casa-ridge", "eia-armario"]
+        }
+      ]
+    },
+    {
+      "id": "ux",
+      "label": "UX",
+      "skills": [
+        {
+          "name": "Wireframing & Prototyping",
+          "years": 3,
+          "keywords": ["wireframe", "wireframing", "prototype", "prototyping", "iterative"],
+          "types": ["ux"],
+          "fields": ["wireframes", "prototypes"]
+        },
+        {
+          "name": "Information Architecture",
+          "years": 2,
+          "keywords": [],
+          "types": ["ux", "website"]
+        },
+        {
+          "name": "Accessibility",
+          "years": 2,
+          "keywords": ["wcag", "accessibility", "a11y"],
+          "types": ["ux"]
+        },
+        {
+          "name": "User Research",
+          "years": 2,
+          "keywords": ["research", "persona", "user"],
+          "types": ["ux"],
+          "fields": ["persona", "keyInsight"]
+        },
+        {
+          "name": "User Flows",
+          "years": 2,
+          "keywords": [],
+          "types": ["ux"],
+          "fields": ["userFlow"]
+        }
+      ]
+    }
+  ]
+}

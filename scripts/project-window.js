@@ -37,6 +37,27 @@ const openWindows = [];
 let topZ = 500;
 let cascade = 0;
 
+function copyText(text) {
+    if (navigator.clipboard && window.isSecureContext) {
+        return navigator.clipboard.writeText(text);
+    }
+    return new Promise((resolve, reject) => {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+            document.execCommand("copy") ? resolve() : reject(new Error("copy failed"));
+        } catch (err) {
+            reject(err);
+        } finally {
+            ta.remove();
+        }
+    });
+}
+
 function clamp(n, min, max) {
     return Math.min(Math.max(n, min), max);
 }
@@ -129,6 +150,7 @@ export function openProjectWindow(options) {
         type = "legacy",
         chrome = "",
         tags = "",
+        hero = "",
         body = "",
         colors = null,
         opener = null,
@@ -150,9 +172,10 @@ export function openProjectWindow(options) {
             ${company}
             <div class="proj-win-project">
                 <div class="proj-win-toolbar">
-                    <button type="button" class="proj-win-back" aria-label="Back to projects">← Back</button>
-                    ${external ? `<a class="proj-win-visit" href="${address}" target="_blank" rel="noopener noreferrer">Visit ↗</a>` : ""}
+                    <button type="button" class="proj-win-back" aria-label="Back to projects">Back</button>
+                    ${external ? `<a class="proj-win-visit" href="${address}" target="_blank" rel="noopener noreferrer">Visit</a>` : ""}
                 </div>
+                ${hero ? `<div class="proj-win-hero">${hero}</div>` : ""}
                 ${chrome}
                 ${tags ? `<div class="proj-win-tags">${tags}</div>` : ""}
                 <div class="proj-win-body">${body}</div>
@@ -182,6 +205,68 @@ export function openProjectWindow(options) {
 
     win.querySelector(".proj-win-back").addEventListener("click", () => closeWindow(win));
     win.addEventListener("pointerdown", () => bringToFront(win));
+
+    /* Website live cutout: if the iframe is blocked (X-Frame-Options), fall back to media. */
+    const siteIframe = win.querySelector(".proj-site-iframe");
+    const siteFallback = win.querySelector(".proj-site-fallback");
+    const siteViewport = win.querySelector(".proj-site-viewport--live");
+    if (siteIframe && siteViewport) {
+        let settled = false;
+        const revealFallback = () => {
+            if (settled) return;
+            settled = true;
+            siteIframe.remove();
+            siteViewport.classList.remove("proj-site-viewport--live");
+            if (siteFallback) {
+                siteFallback.style.opacity = "1";
+                siteFallback.style.filter = "none";
+                siteFallback.style.position = "relative";
+            }
+            const label = win.querySelector(".proj-site-label");
+            if (label) label.textContent = "Preview";
+        };
+        siteIframe.addEventListener("error", revealFallback);
+        setTimeout(() => {
+            try {
+                const href = siteIframe.contentWindow?.location?.href || "";
+                if (!href || href === "about:blank") revealFallback();
+                else settled = true;
+            } catch {
+                /* Cross-origin throw means the remote page loaded successfully. */
+                settled = true;
+            }
+        }, 2000);
+    }
+
+    /* Copyable code snippets (code projects). */
+    const copyIcon = `<svg class="proj-snippet-icon" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" focusable="false"><rect x="8" y="8" width="12" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6 16V6a2 2 0 0 1 2-2h10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>`;
+    const checkIcon = `<svg class="proj-snippet-icon" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" focusable="false"><path d="M5 12.5 9.5 17 19 7.5" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+
+    win.addEventListener("click", (e) => {
+        const btn = e.target instanceof Element ? e.target.closest("[data-copy-snippet]") : null;
+        if (!btn) return;
+        const code = btn.closest(".proj-snippet")?.querySelector("code");
+        if (!code) return;
+        copyText(code.textContent)
+            .then(() => {
+                btn.innerHTML = checkIcon;
+                btn.classList.add("is-copied");
+                btn.setAttribute("aria-label", "Copied");
+                setTimeout(() => {
+                    btn.innerHTML = copyIcon;
+                    btn.classList.remove("is-copied");
+                    btn.setAttribute("aria-label", "Copy code");
+                }, 1600);
+            })
+            .catch(() => {
+                const range = document.createRange();
+                range.selectNodeContents(code);
+                const sel = window.getSelection();
+                sel.removeAllRanges();
+                sel.addRange(range);
+                btn.setAttribute("aria-label", "Selected — press Ctrl+C");
+            });
+    });
 
     openWindows.push(win);
     bringToFront(win);

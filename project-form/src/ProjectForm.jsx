@@ -17,59 +17,63 @@ const fieldConfig = {
     { name: "heroBackgroundImage", placeholder: "Site preview image path (e.g. hero.webp)", type: "input" },
     { name: "heroBackgroundVideo", placeholder: "Site preview video path (e.g. hero.mp4)", type: "input" },
     { name: "gallery", placeholder: "Gallery image paths (comma separated)", type: "textarea" },
-    { name: "colorPrimary", placeholder: "Primary color (e.g. #1f2937)", type: "input" },
-    { name: "colorSecondary", placeholder: "Secondary color (e.g. #374151)", type: "input" },
-    { name: "colorAccent", placeholder: "Accent color (e.g. #22d3ee)", type: "input" },
+    { name: "colorPrimary", placeholder: "Primary color (e.g. #767676)", type: "input" },
+    { name: "colorSecondary", placeholder: "Secondary color (e.g. #1e1e1e)", type: "input" },
+    { name: "colorAccent", placeholder: "Accent color (e.g. #ff6f1c)", type: "input" },
+    { name: "colorCompany", placeholder: "Company band color (e.g. #f5f1ea)", type: "input" },
     { name: "category", placeholder: "Industry Category", type: "input" },
     { name: "completionDate", placeholder: "Completion Date", type: "input" },
     { name: "githubLink", placeholder: "GitHub Link", type: "input" },
   ],
   ux: [
     { name: "title", placeholder: "Project Title *", type: "input" },
-    { name: "slug", placeholder: "Slug (optional, e.g. ux_case_01)", type: "input" },
+    { name: "slug", placeholder: "Slug (optional, e.g. eia-armario)", type: "input" },
+    { name: "company", placeholder: "Company / Program", type: "input" },
     { name: "role", placeholder: "Your Role", type: "input" },
     { name: "duration", placeholder: "Duration", type: "input" },
     { name: "challenge", placeholder: "The Challenge", type: "textarea" },
     { name: "methods", placeholder: "Methods used (comma separated)", type: "input" },
     { name: "persona", placeholder: "Target Persona", type: "input" },
     { name: "keyInsight", placeholder: "Key Insight", type: "textarea" },
-    { name: "userFlow", placeholder: "User Flow URL/Details", type: "input" },
+    { name: "usabilityResults", placeholder: "Usability / Research Results", type: "textarea" },
+    { name: "designChanges", placeholder: "Design Changes", type: "textarea" },
+    { name: "metric", placeholder: "Key Success Metric", type: "input" },
+    { name: "userFlow", placeholder: "User Flow URL", type: "input" },
     { name: "wireframes", placeholder: "Wireframes URL", type: "input" },
     { name: "prototypes", placeholder: "Prototype URL", type: "input" },
+    { name: "styleGuide", placeholder: "Style Guide URL", type: "input" },
     { name: "accessibility", placeholder: "Accessibility Standards", type: "input" },
-    { name: "usabilityResults", placeholder: "Usability Results", type: "textarea" },
-    { name: "designChanges", placeholder: "Design Changes", type: "textarea" },
-    { name: "styleGuide", placeholder: "Style Guide URL/Details", type: "input" },
-    { name: "beforeAfter", placeholder: "Before & After URLs (comma separated)", type: "input" },
-    { name: "metric", placeholder: "Key Success Metric", type: "input" },
-    { name: "heroBackgroundImage", placeholder: "Hero background image path (optional)", type: "input" },
-    { name: "heroBackgroundVideo", placeholder: "Hero background video path (optional)", type: "input" },
+    { name: "heroBackgroundImage", placeholder: "Hero image path (optional)", type: "input" },
+    { name: "heroBackgroundVideo", placeholder: "Hero video path (optional)", type: "input" },
     { name: "logoImage", placeholder: "Logo image path (optional)", type: "input" },
     { name: "colorPrimary", placeholder: "Primary color (optional)", type: "input" },
     { name: "colorSecondary", placeholder: "Secondary color (optional)", type: "input" },
     { name: "colorAccent", placeholder: "Accent color (optional)", type: "input" },
+    { name: "colorCompany", placeholder: "Company band color (optional)", type: "input" },
   ],
   code: [
     { name: "title", placeholder: "Repo Name *", type: "input" },
-    { name: "slug", placeholder: "Slug (optional, e.g. open_source_tool)", type: "input" },
-    { name: "repoUrl", placeholder: "Repository URL", type: "input" },
-    { name: "demoLink", placeholder: "Live Demo URL", type: "input" },
+    { name: "slug", placeholder: "Slug (optional, e.g. sem4-cprg-security)", type: "input" },
+    { name: "repoUrl", placeholder: "Repository URL (GitHub)", type: "input" },
+    { name: "demoLink", placeholder: "Live Demo URL (Vercel, Netlify, Render...)", type: "input" },
+    { name: "problem", placeholder: "The Problem (2-sentence summary)", type: "textarea" },
     { name: "primaryLanguage", placeholder: "Primary Language", type: "input" },
-    { name: "libraries", placeholder: "Key Libraries (comma separated)", type: "input" },
+    { name: "libraries", placeholder: "Key Libraries/Frameworks (comma separated)", type: "input" },
+    { name: "role", placeholder: "Your Role", type: "input" },
+    { name: "decisions", placeholder: "Role & Decisions (why tools, challenges, solutions)", type: "textarea" },
+    { name: "impact", placeholder: "Measurable Impact / Results (metrics)", type: "textarea" },
+    { name: "snippets", placeholder: "Code snippets — one per block:\nLabel | language\n<code lines>\n---\nLabel2 | language2\n<code2>", type: "textarea" },
     { name: "environment", placeholder: "Dev Environment/Tools", type: "input" },
-    { name: "hardestPart", placeholder: "The Hardest Part", type: "textarea" },
-    { name: "architecture", placeholder: "Architecture Pattern", type: "input" },
-    { name: "perfSecurity", placeholder: "Performance/Security Notes", type: "textarea" },
-    { name: "lessonsLearned", placeholder: "Lessons Learned", type: "textarea" },
-    { name: "futureImprovements", placeholder: "Future Improvements", type: "textarea" },
     { name: "prerequisites", placeholder: "Prerequisites", type: "input" },
-    { name: "installCommand", placeholder: "Quick Install Command", type: "input" },
-    { name: "heroBackgroundImage", placeholder: "Hero background image path (optional)", type: "input" },
-    { name: "heroBackgroundVideo", placeholder: "Hero background video path (optional)", type: "input" },
+    { name: "installCommand", placeholder: "Install Command", type: "textarea" },
+    { name: "lessonsLearned", placeholder: "Lessons Learned (optional)", type: "textarea" },
+    { name: "futureImprovements", placeholder: "Future Improvements (optional)", type: "textarea" },
+    { name: "heroBackgroundImage", placeholder: "Preview image path (optional)", type: "input" },
     { name: "logoImage", placeholder: "Logo image path (optional)", type: "input" },
     { name: "colorPrimary", placeholder: "Primary color (optional)", type: "input" },
     { name: "colorSecondary", placeholder: "Secondary color (optional)", type: "input" },
     { name: "colorAccent", placeholder: "Accent color (optional)", type: "input" },
+    { name: "colorCompany", placeholder: "Company band color (optional)", type: "input" },
   ],
 };
 
@@ -78,9 +82,25 @@ const commaSeparatedFields = [
   "keyFeatures",
   "gallery",
   "methods",
-  "beforeAfter",
   "libraries",
 ];
+
+/* Snippets textarea format: blocks separated by ---, first line "Label | language". */
+function parseSnippets(raw) {
+  return String(raw || "")
+    .replace(/\r/g, "")
+    .split(/\n-{3,}\n/)
+    .map((block) => {
+      const lines = block.split("\n");
+      const head = (lines.shift() || "").split("|");
+      const label = (head[0] || "").trim();
+      const language = (head[1] || "").trim();
+      const code = lines.join("\n").trim();
+      if (!code) return null;
+      return { label: label || "Snippet", language, code };
+    })
+    .filter(Boolean);
+}
 
 function slugify(value) {
   return String(value || "")
@@ -140,6 +160,10 @@ export default function ProjectForm() {
           .filter(Boolean);
       }
     });
+
+    if (newProject.snippets) {
+      newProject.snippets = parseSnippets(newProject.snippets);
+    }
 
     setProjects([...projects, newProject]);
     setForm({});
@@ -254,8 +278,18 @@ export default function ProjectForm() {
           {p.projectType === "code" && (
             <div style={{ fontSize: "0.9rem" }}>
               {p.primaryLanguage && <p><strong>Language:</strong> {p.primaryLanguage}</p>}
-              {p.hardestPart && <p><strong>Hurdle:</strong> {p.hardestPart}</p>}
-              {p.repoUrl && <a href={p.repoUrl} target="_blank" rel="noreferrer">View Repository</a>}
+              {p.problem && <p><strong>Problem:</strong> {p.problem}</p>}
+              {p.impact && <p><strong>Impact:</strong> {p.impact}</p>}
+              {Array.isArray(p.snippets) && p.snippets.length > 0 && (
+                <p><strong>Snippets:</strong> {p.snippets.map((s) => s.label).join(", ")}</p>
+              )}
+              {p.demoLink && <a href={p.demoLink} target="_blank" rel="noreferrer">Live Demo</a>}
+              {p.repoUrl && (
+                <>
+                  {" | "}
+                  <a href={p.repoUrl} target="_blank" rel="noreferrer">Repository</a>
+                </>
+              )}
             </div>
           )}
 

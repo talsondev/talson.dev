@@ -138,13 +138,6 @@ function isVideoAsset(path) {
     return [".mp4", ".webm", ".mov", ".m4v", ".ogv"].some((ext) => s.endsWith(ext));
 }
 
-function stackLine(project) {
-    const s = project.stack;
-    if (!s) return "";
-    if (Array.isArray(s)) return s.join(", ");
-    return String(s);
-}
-
 const TAG_KINDS = [
     ["lang", ["html", "css", "scss", "js", "javascript", "typescript", "ts", "python", "c#", "c++", "java", "sql", "glsl", "wgsl", "bash", "shell"]],
     ["framework", ["astro", "react", "next.js", "nextjs", "eleventy", "11ty", "svelte", "vue", "tailwindcss", "tailwind", "node", "node.js", "express", "fastify", "prisma", "three.js", "gsap", "motion", "motion.dev", "sanity"]],
@@ -176,24 +169,32 @@ const BRAND_COLORS = {
     "mongodb": "#47a248", "postgresql": "#336791", "bash": "#4eaa25",
 };
 
-function tagChips(values) {
+function tagChips(values, { max = 0 } = {}) {
     const list = (Array.isArray(values) ? values : asUrlArray(values)).filter(Boolean);
     if (!list.length) return "";
-    const chips = list.map((v) => {
+
+    const chip = (v) => {
         const label = escapeHtml(String(v).trim());
         const brand = BRAND_COLORS[String(v).toLowerCase().trim()];
         return brand
             ? `<li class="tag tag--${tagKind(v)}" style="--tag:${brand}">${label}</li>`
             : `<li class="tag tag--${tagKind(v)}">${label}</li>`;
-    });
+    };
+
+    /* Optional cap for tight spaces (project cards): show N pills + "+N". */
+    const shown = max > 0 && list.length > max ? list.slice(0, max) : list;
+    const chips = shown.map(chip);
+    if (shown.length < list.length) {
+        chips.push(`<li class="tag tag--more">+${list.length - shown.length}</li>`);
+    }
     return `<ul class="tag-row">${chips.join("")}</ul>`;
 }
 
-function projectTags(p) {
+function projectTags(p, options) {
     if (p.projectType === "code") {
-        return tagChips([p.primaryLanguage, ...(Array.isArray(p.libraries) ? p.libraries : asUrlArray(p.libraries))].filter(Boolean));
+        return tagChips([p.primaryLanguage, ...(Array.isArray(p.libraries) ? p.libraries : asUrlArray(p.libraries))].filter(Boolean), options);
     }
-    return tagChips(p.stack);
+    return tagChips(p.stack, options);
 }
 
 function cardSubtitle(project) {
@@ -201,30 +202,6 @@ function cardSubtitle(project) {
     if (project.projectType === "ux") return project.role || project.challenge || "";
     if (project.projectType === "code") return project.primaryLanguage || project.hardestPart || "";
     return project.description || project.tagline || "";
-}
-
-function primaryLink(project) {
-    if (project.projectType === "website") return project.liveUrl || project.githubLink;
-    if (project.projectType === "ux") return project.prototypes || project.wireframes;
-    if (project.projectType === "code") return project.demoLink || project.repoUrl;
-    return project.link || project.liveUrl;
-}
-
-function linkLabel(project) {
-    if (project.projectType === "website") {
-        if (project.liveUrl) return "Live site";
-        if (project.githubLink) return "GitHub";
-    }
-    if (project.projectType === "ux") {
-        if (project.prototypes) return "Prototype";
-        if (project.wireframes) return "Wireframes";
-    }
-    if (project.projectType === "code") {
-        if (project.demoLink) return "Demo";
-        if (project.repoUrl) return "Repository";
-    }
-    if (project.link) return "Link";
-    return "Open";
 }
 
 function section(label, body) {
@@ -242,6 +219,25 @@ function listRow(label, value) {
     if (!value) return "";
     const display = Array.isArray(value) ? value.join(", ") : String(value);
     return `<div class="peek-kv"><dt>${escapeHtml(label)}</dt><dd>${escapeHtml(display)}</dd></div>`;
+}
+
+/* Only treat values that look like real URLs as links (filters "placeholder" etc). */
+function isRealLink(value) {
+    return /^(https?:\/\/|\/|\.\/)/i.test(String(value || "").trim());
+}
+
+function linkRow(label, url) {
+    if (!isRealLink(url)) return "";
+    return `<li><a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer"><span class="peek-link-label">${escapeHtml(label)}</span></a></li>`;
+}
+
+function linksSection(label, items) {
+    const rows = items.filter(Boolean).join("");
+    if (!rows) return "";
+    const title = label
+        ? `<h3 class="peek-section-title">${escapeHtml(label)}</h3>`
+        : "";
+    return `<section class="peek-section peek-section-links">${title}<div class="peek-section-body"><ul class="peek-links">${rows}</ul></div></section>`;
 }
 
 function asUrlArray(val) {
@@ -262,21 +258,115 @@ function galleryBlock(urls) {
     return `<ul class="peek-gallery">${imgs}</ul>`;
 }
 
-function detailBodyWebsite(p) {
-    const overviewText = [p.tagline, p.problem, p.solution].filter(Boolean).join("\n\n");
-    const hero = p.heroImage
-        ? section("Hero", `<img src="${escapeHtml(p.heroImage)}" alt="" loading="lazy" decoding="async" />`)
-        : "";
+const COPY_ICON = `<svg class="proj-snippet-icon" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" focusable="false"><rect x="8" y="8" width="12" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6 16V6a2 2 0 0 1 2-2h10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>`;
+const CHECK_ICON = `<svg class="proj-snippet-icon" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" focusable="false"><path d="M5 12.5 9.5 17 19 7.5" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 
+function copyButton(label) {
+    return `<button type="button" class="proj-snippet-copy" data-copy-snippet aria-label="Copy ${label}">${COPY_ICON}</button>`;
+}
+
+/* Copyable code snippets: [{ label, language, code }] */
+function snippetBlocks(p) {
+    const snippets = Array.isArray(p.snippets) ? p.snippets.filter((s) => s && s.code) : [];
+    if (!snippets.length) return "";
+    return snippets
+        .map((s, i) => {
+            const label = escapeHtml(s.label || `snippet ${i + 1}`);
+            const lang = escapeHtml(String(s.language || "").trim());
+            return `<figure class="proj-snippet">
+    <figcaption class="proj-snippet-head">
+        <span class="proj-snippet-label">${label}</span>
+        ${lang ? `<span class="proj-snippet-lang">${lang}</span>` : ""}
+        ${copyButton(label)}
+    </figcaption>
+    <pre class="proj-snippet-code"><code>${escapeHtml(s.code)}</code></pre>
+</figure>`;
+        })
+        .join("");
+}
+
+function mediaElement(project, className = "proj-win-hero-media") {
+    if (project.heroBackgroundVideo) {
+        return `<video class="${className}" src="${escapeHtml(project.heroBackgroundVideo)}" autoplay muted loop playsinline preload="metadata"></video>`;
+    }
+    if (project.heroBackgroundImage) {
+        return `<img class="${className}" src="${escapeHtml(project.heroBackgroundImage)}" alt="" loading="lazy" decoding="async" />`;
+    }
+    return "";
+}
+
+/* Type-specific top-of-window presentation. */
+function heroMedia(project) {
+    const t = project.projectType || "legacy";
+    const media = mediaElement(project);
+
+    if (t === "website") {
+        const live = isRealLink(project.liveUrl) ? project.liveUrl : "";
+        if (!media && !live) return "";
+        const host = pHost(live) || project.slug || "preview";
+        const viewport = live
+            ? `<iframe class="proj-site-iframe" src="${escapeHtml(live)}" title="Live preview of ${escapeHtml(project.title || host)}" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+               ${media ? `<div class="proj-site-fallback" aria-hidden="true">${media}</div>` : `<div class="proj-site-fallback proj-site-fallback--empty" aria-hidden="true"></div>`}`
+            : media;
+        return `<div class="proj-site-cutout">
+            <div class="proj-site-matte">
+                <span class="proj-site-label">${live ? "Live site" : "Preview"}</span>
+                <span class="proj-site-host">${escapeHtml(host)}</span>
+            </div>
+            <div class="proj-site-viewport${live ? " proj-site-viewport--live" : ""}">${viewport}</div>
+        </div>`;
+    }
+
+    if (t === "ux") {
+        const cta = [
+            isRealLink(project.prototypes) ? `<a class="proj-ux-cta" href="${escapeHtml(project.prototypes)}" target="_blank" rel="noopener noreferrer">View prototype</a>` : "",
+            isRealLink(project.wireframes) ? `<a class="proj-ux-cta proj-ux-cta--ghost" href="${escapeHtml(project.wireframes)}" target="_blank" rel="noopener noreferrer">Wireframes</a>` : "",
+        ].filter(Boolean).join("");
+        return `<div class="proj-ux-hero${media ? "" : " proj-ux-hero--plain"}">
+            ${media ? `<div class="proj-ux-hero-media">${media}</div>` : ""}
+            <div class="proj-ux-hero-copy">
+                <p class="proj-ux-eyebrow">UX case study${project.duration ? ` · ${escapeHtml(project.duration)}` : ""}</p>
+                <h2 class="proj-ux-title">${escapeHtml(project.title)}</h2>
+                ${project.role ? `<p class="proj-ux-role">${escapeHtml(project.role)}</p>` : ""}
+                ${cta ? `<div class="proj-ux-cta-row">${cta}</div>` : ""}
+            </div>
+        </div>`;
+    }
+
+    return media;
+}
+
+function pHost(url) {
+    if (!isRealLink(url)) return "";
+    try {
+        return new URL(url).host.replace(/^www\./, "");
+    } catch {
+        return String(url).replace(/^https?:\/\//i, "").split("/")[0];
+    }
+}
+
+/* Website projects: site preview above, case-study writeup below. */
+function detailBodyWebsite(p) {
+    const tagline = p.tagline
+        ? `<p class="proj-site-tagline">${escapeHtml(p.tagline)}</p>`
+        : "";
+    const actions = [linkRow("Live site", p.liveUrl), linkRow("Source code", p.githubLink)]
+        .filter(Boolean)
+        .join("");
     return [
-        overviewText ? section("Overview", paragraphs(overviewText)) : "",
-        hero,
+        `<header class="proj-site-intro">
+            <h2 class="proj-site-heading">${escapeHtml(p.title)}</h2>
+            ${tagline}
+            ${actions ? `<ul class="proj-site-actions">${actions}</ul>` : ""}
+        </header>`,
+        section("The problem", paragraphs(p.problem)),
+        section("The solution", paragraphs(p.solution)),
+        p.stack ? section("Tech stack", tagChips(p.stack)) : "",
         section(
-            "Details",
+            "Project details",
             `<dl class="peek-dl">${[
                 listRow("Client", p.company),
                 listRow("Status", p.status),
-                p.stack ? `<div class="peek-kv"><dt>Stack</dt><dd>${tagChips(p.stack)}</dd></div>` : "",
                 listRow("Key features", p.keyFeatures),
                 listRow("Deployment", p.deployment),
                 listRow("Category", p.category),
@@ -284,71 +374,80 @@ function detailBodyWebsite(p) {
             ].join("")}</dl>`
         ),
         section("Gallery", galleryBlock(p.gallery)),
-        section(
-            "Links",
-            `<ul class="peek-links">${[
-                p.liveUrl && `<li><a href="${escapeHtml(p.liveUrl)}" target="_blank" rel="noopener noreferrer">Live site</a></li>`,
-                p.githubLink && `<li><a href="${escapeHtml(p.githubLink)}" target="_blank" rel="noopener noreferrer">GitHub</a></li>`,
-            ]
-                .filter(Boolean)
-                .join("")}</ul>`
-        ),
     ].join("");
 }
 
+/* UX projects: interaction-focused marketing / landing page. */
 function detailBodyUx(p) {
+    const processBits = [
+        p.persona ? `<div class="proj-ux-card"><h4>Persona</h4>${paragraphs(p.persona)}</div>` : "",
+        p.keyInsight ? `<div class="proj-ux-card"><h4>Key insight</h4>${paragraphs(p.keyInsight)}</div>` : "",
+    ].filter(Boolean).join("");
+
     return [
-        section("Challenge", paragraphs(p.challenge)),
-        section("Process", `${tagChips(p.methods)}${paragraphs([p.persona, p.keyInsight].filter(Boolean).join("\n\n"))}`),
-        section(
-            "Details",
-            `<dl class="peek-dl">${[
-                listRow("Role", p.role),
-                listRow("Duration", p.duration),
-                listRow("Accessibility", p.accessibility),
-                listRow("Metric", p.metric),
-            ].join("")}</dl>`
-        ),
-        section("Research & outcomes", paragraphs([p.usabilityResults, p.designChanges].filter(Boolean).join("\n\n"))),
-        section(
-            "Links",
-            `<ul class="peek-links">${[
-                p.userFlow && `<li><a href="${escapeHtml(p.userFlow)}" target="_blank" rel="noopener noreferrer">User flow</a></li>`,
-                p.wireframes && `<li><a href="${escapeHtml(p.wireframes)}" target="_blank" rel="noopener noreferrer">Wireframes</a></li>`,
-                p.prototypes && `<li><a href="${escapeHtml(p.prototypes)}" target="_blank" rel="noopener noreferrer">Prototype</a></li>`,
-                p.styleGuide && `<li><a href="${escapeHtml(p.styleGuide)}" target="_blank" rel="noopener noreferrer">Style guide</a></li>`,
-            ]
-                .filter(Boolean)
-                .join("")}</ul>`
-        ),
+        `<section class="proj-ux-band proj-ux-band--challenge">
+            <p class="proj-ux-kicker">The challenge</p>
+            <div class="proj-ux-lede">${paragraphs(p.challenge)}</div>
+        </section>`,
+        `<section class="proj-ux-band">
+            <p class="proj-ux-kicker">Research & process</p>
+            ${tagChips(p.methods)}
+            ${processBits ? `<div class="proj-ux-grid">${processBits}</div>` : ""}
+        </section>`,
+        `<section class="proj-ux-band">
+            <p class="proj-ux-kicker">Outcome</p>
+            <div class="proj-ux-outcome">${paragraphs([p.usabilityResults, p.designChanges].filter(Boolean).join("\n\n"))}</div>
+        </section>`,
+        p.metric
+            ? `<section class="proj-ux-metric-band"><p class="proj-ux-kicker">Impact</p><p class="proj-win-metric">${escapeHtml(p.metric)}</p></section>`
+            : "",
+        linksSection("Explore the work", [
+            linkRow("Prototype", p.prototypes),
+            linkRow("Wireframes", p.wireframes),
+            linkRow("User flow", p.userFlow),
+            linkRow("Style guide", p.styleGuide),
+        ]),
     ].join("");
 }
 
+/* Code projects: GitHub README feel — prose + copyable snippets. */
 function detailBodyCode(p) {
+    const stack = tagChips([
+        p.primaryLanguage,
+        ...(Array.isArray(p.libraries) ? p.libraries : asUrlArray(p.libraries)),
+    ].filter(Boolean));
+    const snippets = snippetBlocks(p);
+    const install = p.installCommand
+        ? `<figure class="proj-snippet proj-snippet--install">
+            <figcaption class="proj-snippet-head">
+                <span class="proj-snippet-label">Install</span>
+                <span class="proj-snippet-lang">shell</span>
+                ${copyButton("install command")}
+            </figcaption>
+            <pre class="proj-snippet-code"><code>${escapeHtml(p.installCommand)}</code></pre>
+        </figure>`
+        : "";
+
     return [
-        section("Summary", paragraphs([p.hardestPart, p.architecture].filter(Boolean).join("\n\n"))),
-        section(
-            "Technical",
-            `<dl class="peek-dl">${[
-                listRow("Language", p.primaryLanguage),
-                listRow("Libraries", p.libraries),
-                listRow("Environment", p.environment),
-                listRow("Prerequisites", p.prerequisites),
-                listRow("Install", p.installCommand),
-            ].join("")}</dl>`
-        ),
-        section("Performance & security", paragraphs(p.perfSecurity)),
-        section("Lessons learned", paragraphs(p.lessonsLearned)),
-        section("Future work", paragraphs(p.futureImprovements)),
-        section(
-            "Links",
-            `<ul class="peek-links">${[
-                p.repoUrl && `<li><a href="${escapeHtml(p.repoUrl)}" target="_blank" rel="noopener noreferrer">Repository</a></li>`,
-                p.demoLink && `<li><a href="${escapeHtml(p.demoLink)}" target="_blank" rel="noopener noreferrer">Live demo</a></li>`,
-            ]
-                .filter(Boolean)
-                .join("")}</ul>`
-        ),
+        `<header class="proj-readme-header">
+            <h2 class="proj-readme-title">${escapeHtml(p.title)}</h2>
+            ${stack ? `<div class="proj-readme-badges">${stack}</div>` : ""}
+            ${linksSection("Repository", [
+                linkRow("Live demo", p.demoLink),
+                linkRow("Source code", p.repoUrl),
+            ])}
+        </header>`,
+        section("About", paragraphs(p.problem || p.hardestPart)),
+        p.prerequisites || install
+            ? section(
+                  "Getting started",
+                  `${p.prerequisites ? `<p class="proj-readme-prereq"><strong>Prerequisites:</strong> ${escapeHtml(p.prerequisites)}</p>` : ""}${install}`
+              )
+            : "",
+        section("Architecture & decisions", paragraphs([p.role, p.decisions || p.architecture].filter(Boolean).join("\n\n"))),
+        snippets ? section("Code", snippets) : "",
+        section("Impact", paragraphs(p.impact || p.perfSecurity)),
+        section("Notes", paragraphs([p.lessonsLearned, p.futureImprovements].filter(Boolean).join("\n\n"))),
     ].join("");
 }
 
@@ -365,7 +464,7 @@ function detailBodyLegacy(p) {
         p.link
             ? section(
                   "Links",
-                  `<ul class="peek-links"><li><a href="${escapeHtml(p.link)}" target="_blank" rel="noopener noreferrer">Project link</a></li></ul>`
+                  `<ul class="peek-links"><li><a href="${escapeHtml(p.link)}" target="_blank" rel="noopener noreferrer"><span class="peek-link-label">Project link</span></a></li></ul>`
               )
             : "",
     ].join("");
@@ -416,29 +515,19 @@ function windowCompany(p) {
 function windowChrome(project) {
     const t = project.projectType || "legacy";
 
-    if (t === "website") {
-        const tools = [project.category, project.completionDate]
-            .filter(Boolean)
-            .map((v) => `<span class="proj-win-tool">${escapeHtml(v)}</span>`)
-            .join("");
-        return tools ? `<div class="proj-win-chrome proj-win-chrome--site">${tools}</div>` : "";
-    }
+    /* Website meta lives in the case-study body; chrome is the site frame itself. */
+    if (t === "website") return "";
+
+    /* UX landing page carries its own hero chrome. */
+    if (t === "ux") return "";
 
     if (t === "code") {
-        const install = project.installCommand || "npm install";
+        const file = escapeHtml(project.slug || "readme");
         return `<div class="proj-win-chrome proj-win-chrome--code">
-            <span class="proj-win-tab is-active">${escapeHtml(project.slug || "readme")}.md</span>
-            <span class="proj-win-tab">setup.sh</span>
-            <code class="proj-win-cmd">$ ${escapeHtml(install)}</code>
+            <span class="proj-win-tab is-active">README.md</span>
+            <span class="proj-win-tab">${file}</span>
+            ${project.primaryLanguage ? `<span class="proj-win-lang">${escapeHtml(project.primaryLanguage)}</span>` : ""}
         </div>`;
-    }
-
-    if (t === "ux") {
-        const tools = [project.accessibility]
-            .filter(Boolean)
-            .map((v) => `<span class="proj-win-tool">${escapeHtml(v)}</span>`)
-            .join("");
-        return tools ? `<div class="proj-win-chrome proj-win-chrome--ux">${tools}</div>` : "";
     }
 
     return "";
@@ -446,32 +535,25 @@ function windowChrome(project) {
 
 function triggerHtml(project, index) {
     const sub = cardSubtitle(project);
-    const stack = stackLine(project);
-    const url = primaryLink(project);
-    const linkText = linkLabel(project);
+    const tags = projectTags(project, { max: 3 });
 
-    const meta = stack ? `<p class="peek-card-meta"><span class="peek-card-stack">${escapeHtml(stack)}</span></p>` : "";
-    const slugLine = project.slug ? `<span class="peek-card-type">${escapeHtml(project.slug)}</span>` : "";
-    const link = url
-        ? `<span class="peek-card-footer" data-no-modal><span class="peek-card-link">${escapeHtml(linkText)} →</span></span>`
-        : "";
-    const primaryAttr = url ? ` data-primary-url="${escapeHtml(url)}"` : "";
+    const meta = tags ? `<div class="peek-card-meta" data-vt-meta>${tags}</div>` : "";
     const styleAttr = ` style="--project-card-primary:${escapeHtml(project.cardColors.primary || "")};--project-card-secondary:${escapeHtml(project.cardColors.secondary || "")};--project-card-accent:${escapeHtml(project.cardColors.accent || "")};--project-card-text:${escapeHtml(project.cardColors.text || "")};--project-card-muted:${escapeHtml(project.cardColors.muted || "")};--project-card-text-hover:${escapeHtml(project.cardColors.textHover || "")};--project-card-muted-hover:${escapeHtml(project.cardColors.mutedHover || "")};"`;
     const media = (project.heroBackgroundImage || project.logoImage)
         ? `<div class="peek-card-media" data-vt-image style="${project.heroBackgroundImage ? `--project-hero-image:url('${escapeHtml(project.heroBackgroundImage)}');` : ""}">
             ${project.logoImage ? `<img class="peek-card-logo" src="${escapeHtml(project.logoImage)}" alt="${escapeHtml(project.title)} logo" loading="lazy" decoding="async" />` : ""}
           </div>`
-        : "";
+        : `<div class="peek-card-media peek-card-media--empty" data-vt-image aria-hidden="true"></div>`;
 
     return `
-<button type="button" class="peek-card-trigger" data-vt-card${primaryAttr}${styleAttr} data-open-window data-project-index="${index}" aria-haspopup="dialog">
+<button type="button" class="peek-card-trigger" data-vt-card${styleAttr} data-open-window data-project-index="${index}" aria-haspopup="dialog">
   ${media}
-  <span class="peek-card-type" data-vt-type>${escapeHtml(project.projectType || "project")}</span>
-  ${slugLine}
-  <span class="peek-card-title">${escapeHtml(project.title)}</span>
-  ${sub ? `<span class="peek-card-sub" data-vt-subtitle>${escapeHtml(sub)}</span>` : ""}
-  ${meta ? meta.replace('peek-card-stack">', 'peek-card-stack" data-vt-meta>') : ""}
-  ${link ? link.replace('peek-card-link">', 'peek-card-link" data-vt-footer>') : ""}
+  <span class="peek-card-body">
+    <span class="peek-card-type" data-vt-type>${escapeHtml(project.projectType || "project")}</span>
+    <span class="peek-card-title">${escapeHtml(project.title)}</span>
+    ${sub ? `<span class="peek-card-sub" data-vt-subtitle>${escapeHtml(sub)}</span>` : ""}
+    ${meta}
+  </span>
 </button>`;
 }
 
@@ -538,6 +620,10 @@ async function fetchProjectSources() {
     return Array.isArray(legacy) ? legacy : [legacy];
 }
 
+const projectRegistry = new Map();
+const projectBySlug = new Map();
+let loadedProjects = [];
+
 async function loadProjects() {
     const mount = document.querySelector("#projects-mount");
     if (!mount) return;
@@ -545,40 +631,56 @@ async function loadProjects() {
     try {
         const rawProjects = await fetchProjectSources();
         const data = rawProjects.map(normalizeProject).filter(Boolean);
+        loadedProjects = data;
 
-        data.forEach((project, i) => projectRegistry.set(String(i), project));
+        projectRegistry.clear();
+        projectBySlug.clear();
+        data.forEach((project, i) => {
+            projectRegistry.set(String(i), project);
+            if (project.slug) projectBySlug.set(project.slug, project);
+        });
         mount.innerHTML = data.map((project, i) => triggerHtml(project, i)).join("");
+        document.dispatchEvent(new CustomEvent("projects:ready", { detail: { projects: data } }));
     } catch (err) {
         console.error("Failed to load projects:", err);
         mount.innerHTML = `<p class="peek-error">Projects could not be loaded.</p>`;
+        document.dispatchEvent(new CustomEvent("projects:ready", { detail: { projects: [] } }));
     }
 }
 
-const projectRegistry = new Map();
-
 function openWindowFor(project, opener) {
+    const type = project.projectType || "legacy";
+    /* Stack tags: website/code show them in-body; UX uses method chips in-process. */
+    const tags = type === "legacy" ? projectTags(project) : "";
+
     openProjectWindow({
         title: escapeHtml(project.title),
         address: escapeHtml(windowAddress(project)),
         company: windowCompany(project),
-        type: project.projectType || "legacy",
+        type,
         chrome: windowChrome(project),
-        tags: projectTags(project),
+        tags,
+        hero: heroMedia(project),
         body: detailBody(project),
         colors: project.cardColors,
         opener,
     });
 }
 
+export function getLoadedProjects() {
+    return loadedProjects.slice();
+}
+
+export function openProjectBySlug(slug, opener = null) {
+    const project = projectBySlug.get(slug);
+    if (!project) return false;
+    openWindowFor(project, opener);
+    return true;
+}
+
 document.addEventListener("click", (e) => {
     const trigger = e.target instanceof Element ? e.target.closest("[data-open-window]") : null;
     if (!trigger) return;
-
-    if (e.target.closest("[data-no-modal]")) {
-        const url = trigger.dataset.primaryUrl;
-        if (url) window.open(url, "_blank", "noopener noreferrer");
-        return;
-    }
 
     const project = projectRegistry.get(trigger.dataset.projectIndex);
     if (project) {

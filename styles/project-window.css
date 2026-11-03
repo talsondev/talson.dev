@@ -58,9 +58,9 @@
 }
 
 .proj-win-company-logo {
-    height: 26px;
+    height: 36px;
     width: auto;
-    max-width: 120px;
+    max-width: 148px;
     aspect-ratio: auto;
     object-fit: contain;
 }
@@ -97,19 +97,46 @@
         color-mix(in srgb, var(--project-toolbar-text, var(--project-modal-text, var(--text))) 18%, transparent);
 }
 
+/* Fixed-size toolbar buttons. Height + padding are repeated in the hover
+   state because the page's global `button:hover` / `a:hover` rules set
+   `padding: 10px 10px` at higher specificity — without this the buttons
+   visibly resize on hover. */
 .proj-win-back {
     font: inherit;
     font-size: 0.8rem;
-    padding: 4px 12px;
+    height: 30px;
+    padding: 0 14px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
     border: 1px solid color-mix(in srgb, var(--project-toolbar-text, var(--project-modal-text, var(--text))) 45%, transparent);
     border-radius: 4px;
     background: transparent;
     color: var(--project-toolbar-text, var(--project-modal-text, var(--text)));
     cursor: pointer;
+    transition:
+        background 140ms ease,
+        border-color 140ms ease,
+        color 140ms ease;
+}
+
+.proj-win-back::before {
+    content: "←";
+    font-size: 0.9rem;
+    line-height: 1;
+    transition: transform 140ms ease;
+}
+
+.proj-win-back:hover::before,
+.proj-win-back:focus-visible::before {
+    transform: translateX(-3px);
 }
 
 .proj-win-back:hover,
 .proj-win-back:focus-visible {
+    height: 30px;
+    padding: 0 14px;
     background: var(--project-modal-accent, var(--primary));
     border-color: var(--project-modal-accent, var(--primary));
     color: var(--project-modal-bg, var(--background));
@@ -118,11 +145,53 @@
 .proj-win-visit {
     font-size: 0.8rem;
     font-weight: 600;
+    height: 30px;
+    padding: 0 14px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.35rem;
+    border: 1px solid color-mix(in srgb, var(--project-modal-accent, var(--primary)) 45%, transparent);
+    border-radius: 4px;
+    background: transparent;
     color: var(--project-modal-accent, var(--primary));
+    transition:
+        background 140ms ease,
+        border-color 140ms ease,
+        color 140ms ease;
+}
+
+.proj-win-visit::after {
+    content: "↗";
+    font-size: 0.9rem;
+    line-height: 1;
+    transition: transform 140ms ease;
 }
 
 .proj-win-visit:hover {
-    text-decoration: underline;
+    height: 30px;
+    padding: 0 14px;
+    background: color-mix(in srgb, var(--project-modal-accent, var(--primary)) 14%, transparent);
+    color: var(--project-modal-accent, var(--primary));
+    text-decoration: none;
+}
+
+.proj-win-visit:hover::after {
+    transform: translate(2px, -2px);
+}
+
+/* --- Shared hero media --- */
+.proj-win-hero {
+    overflow: hidden;
+    border-bottom: 1px solid
+        color-mix(in srgb, var(--project-modal-text, var(--text)) 18%, transparent);
+}
+
+.proj-win-hero-media {
+    display: block;
+    width: 100%;
+    object-fit: cover;
+    object-position: center top;
 }
 
 /* --- Type strips inside the page --- */
@@ -134,35 +203,32 @@
     border-bottom: 1px solid color-mix(in srgb, var(--project-modal-text, var(--text)) 18%, transparent);
 }
 
-.proj-win-chrome--site,
-.proj-win-chrome--ux {
-    flex-wrap: wrap;
-}
-
 .proj-win-chrome--code {
-    background: var(--project-modal-toolbar, var(--secondary));
-    color: var(--project-toolbar-text, var(--project-modal-text, #fff));
+    background: color-mix(in srgb, var(--project-modal-text, #0d1117) 92%, #010409);
+    color: #e6edf3;
     font-family: "JetBrains Mono", monospace;
     font-size: 0.78rem;
+    border-bottom-color: color-mix(in srgb, #e6edf3 14%, transparent);
 }
 
 .proj-win-tab {
     padding: 3px 10px;
-    border-radius: 6px;
-    color: color-mix(in srgb, var(--project-toolbar-text, #fff) 60%, transparent);
+    border-radius: 6px 6px 0 0;
+    color: color-mix(in srgb, #e6edf3 55%, transparent);
 }
 
 .proj-win-tab.is-active {
-    background: color-mix(in srgb, var(--project-modal-accent, var(--accent)) 30%, transparent);
-    color: var(--project-modal-text, #fff);
+    background: color-mix(in srgb, #e6edf3 10%, transparent);
+    color: #e6edf3;
 }
 
-.proj-win-cmd {
+.proj-win-lang {
     margin-left: auto;
-    color: var(--project-modal-accent, var(--accent));
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
+    font-size: 0.68rem;
+    padding: 2px 8px;
+    border-radius: 999px;
+    border: 1px solid color-mix(in srgb, var(--project-modal-accent, #58a6ff) 50%, transparent);
+    color: var(--project-modal-accent, #58a6ff);
 }
 
 .proj-win-tool {
@@ -175,6 +241,566 @@
     color: var(--project-modal-text, var(--text));
 }
 
+/* ========== WEBSITE: cutout into the live site ========== */
+.proj-site-cutout {
+    margin: 0.75rem 0.75rem 0;
+    border-radius: 14px;
+    overflow: hidden;
+    border: 1px solid color-mix(in srgb, var(--project-modal-text, var(--text)) 18%, transparent);
+    box-shadow:
+        inset 0 0 0 1px color-mix(in srgb, #fff 18%, transparent),
+        0 10px 28px rgba(0, 0, 0, 0.14);
+    background: color-mix(in srgb, var(--project-modal-text, #000) 88%, #111);
+}
+
+.proj-site-matte {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.4rem 0.75rem;
+    background: color-mix(in srgb, var(--project-modal-text, #000) 92%, #0a0a0a);
+    color: color-mix(in srgb, #fff 78%, transparent);
+    border-bottom: 1px solid color-mix(in srgb, #fff 10%, transparent);
+}
+
+.proj-site-label {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 0.62rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: color-mix(in srgb, var(--project-modal-accent, var(--accent)) 80%, #fff);
+}
+
+.proj-site-host {
+    min-width: 0;
+    font-family: "JetBrains Mono", monospace;
+    font-size: 0.68rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    opacity: 0.72;
+}
+
+.proj-site-viewport {
+    position: relative;
+    height: min(48vh, 380px);
+    overflow: hidden;
+    background: #0a0a0a;
+    /* Deep inset so it reads as a hole cut through the window. */
+    box-shadow: inset 0 12px 28px rgba(0, 0, 0, 0.35);
+}
+
+.proj-site-viewport .proj-win-hero-media,
+.proj-site-fallback .proj-win-hero-media {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center top;
+}
+
+.proj-site-iframe {
+    position: relative;
+    z-index: 2;
+    display: block;
+    width: 100%;
+    height: 100%;
+    border: 0;
+    background: #fff;
+}
+
+.proj-site-fallback {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+}
+
+.proj-site-fallback--empty {
+    background:
+        radial-gradient(circle at 30% 20%, color-mix(in srgb, var(--project-modal-accent, var(--accent)) 35%, transparent), transparent 55%),
+        #111;
+}
+
+/* When an iframe is present, keep the fallback as a soft underlay only. */
+.proj-site-viewport--live .proj-site-fallback {
+    opacity: 0.18;
+    filter: saturate(0.8);
+}
+
+.proj-site-intro {
+    display: block;
+    width: 100%;
+    max-width: none;
+    box-sizing: border-box;
+    margin: 0.45rem 0 0.85rem;
+    padding-bottom: 0.85rem;
+    border-bottom: 1px solid color-mix(in srgb, var(--project-modal-text, var(--text)) 12%, transparent);
+}
+
+.proj-site-heading {
+    margin: 0 0 0.25rem;
+    font-size: 1.35rem;
+    font-weight: 700;
+    line-height: 1.2;
+    color: var(--project-modal-text, var(--text));
+}
+
+.proj-site-tagline {
+    margin: 0 0 0.85rem;
+    font-size: 0.95rem;
+    color: var(--project-modal-muted, color-mix(in srgb, var(--project-modal-text, var(--text)) 62%, transparent));
+    font-style: italic;
+}
+
+/* Dedicated full-bleed action row — avoids nested section/header shrink-wrapping. */
+.proj-site-actions {
+    list-style: none;
+    display: grid !important;
+    grid-template-columns: 1fr;
+    gap: 0.55rem;
+    width: 100%;
+    max-width: none;
+    margin: 0.75rem 0 0;
+    padding: 0;
+    justify-content: stretch;
+    align-items: stretch;
+    box-sizing: border-box;
+}
+
+@media (min-width: 520px) {
+    .proj-site-actions:has(> :nth-child(2)) {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+.proj-site-actions > li {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+}
+
+.proj-site-actions a {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.55rem;
+    width: 100%;
+    max-width: none;
+    box-sizing: border-box;
+    height: 52px;
+    min-width: 0;
+    padding: 0 1rem;
+    margin: 0;
+    color: color-mix(in srgb, var(--project-modal-accent), var(--project-modal-text) 18%);
+    text-decoration: none;
+    font-weight: 500;
+    border: 1px solid color-mix(in srgb, var(--project-modal-accent), transparent 58%);
+    border-radius: 10px;
+    background: linear-gradient(
+        95deg,
+        color-mix(in srgb, var(--project-modal-accent), transparent 88%),
+        color-mix(in srgb, var(--project-modal-accent), transparent 94%)
+    );
+    transition:
+        transform 120ms ease,
+        border-color 120ms ease,
+        background 120ms ease;
+}
+
+.proj-site-actions a .peek-link-label {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.proj-site-actions a::after {
+    content: "↗";
+    flex: 0 0 auto;
+    font-size: 0.9rem;
+    line-height: 1;
+    color: var(--project-modal-accent);
+    transition: transform 140ms ease;
+}
+
+.proj-site-actions a:hover {
+    height: 52px;
+    padding: 0 1rem;
+    transform: translateY(-1px);
+    color: color-mix(in srgb, var(--project-modal-accent), var(--project-modal-text) 18%);
+    border-color: color-mix(in srgb, var(--project-modal-accent), transparent 36%);
+    background: linear-gradient(
+        95deg,
+        color-mix(in srgb, var(--project-modal-accent), transparent 80%),
+        color-mix(in srgb, var(--project-modal-accent), transparent 90%)
+    );
+    text-decoration: none;
+}
+
+.proj-site-actions a:hover::after {
+    transform: translate(2px, -2px);
+}
+
+.proj-win--website .proj-win-hero {
+    border-bottom: none;
+    overflow: visible;
+}
+
+.proj-win--website .peek-section {
+    border-left: 3px solid color-mix(in srgb, var(--project-modal-accent, var(--primary)) 55%, transparent);
+    padding-left: 0.75rem;
+    margin-top: 0.85rem;
+}
+
+/* Full-width action links inside website intros (and generally in project windows). */
+.proj-win .peek-links,
+.proj-site-intro .peek-links {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 0.55rem;
+    justify-content: stretch;
+    align-items: stretch;
+}
+
+@media (min-width: 520px) {
+    .proj-win .peek-links:has(> :nth-child(2)),
+    .proj-site-intro .peek-links:has(> :nth-child(2)) {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+.proj-win .peek-links > li,
+.proj-site-intro .peek-links > li {
+    width: 100%;
+    min-width: 0;
+    display: block;
+}
+
+.proj-win .peek-links a,
+.proj-site-intro .peek-links a {
+    width: 100%;
+    box-sizing: border-box;
+    justify-content: space-between;
+}
+
+/* ========== UX: marketing / interaction landing page ========== */
+.proj-ux-hero {
+    position: relative;
+    min-height: min(48vh, 360px);
+    display: grid;
+    align-items: end;
+    overflow: hidden;
+    background: #0b0b0b;
+}
+
+.proj-ux-hero--plain {
+    min-height: 0;
+    background:
+        linear-gradient(
+            145deg,
+            color-mix(in srgb, var(--project-modal-accent, var(--accent)) 22%, var(--project-modal-bg, #111)),
+            var(--project-modal-bg, #111)
+        );
+}
+
+.proj-ux-hero--plain .proj-ux-hero-copy {
+    color: var(--project-modal-text, #fffcf5);
+    text-shadow: none;
+}
+
+.proj-ux-hero--plain .proj-ux-title,
+.proj-ux-hero--plain .proj-ux-role {
+    color: inherit;
+}
+
+.proj-ux-hero--plain .proj-ux-eyebrow {
+    color: var(--project-modal-accent, var(--accent));
+}
+
+.proj-ux-hero-media {
+    position: absolute;
+    inset: 0;
+}
+
+.proj-ux-hero-media .proj-win-hero-media {
+    width: 100%;
+    height: 100%;
+    max-height: none;
+    object-fit: cover;
+    object-position: center;
+}
+
+.proj-ux-hero-media::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background:
+        linear-gradient(
+            to top,
+            rgba(8, 8, 8, 0.94) 0%,
+            rgba(8, 8, 8, 0.72) 34%,
+            rgba(8, 8, 8, 0.28) 62%,
+            rgba(8, 8, 8, 0.12) 100%
+        ),
+        linear-gradient(
+            120deg,
+            color-mix(in srgb, var(--project-modal-accent, var(--accent)) 34%, transparent),
+            transparent 52%
+        );
+    pointer-events: none;
+}
+
+.proj-ux-hero-copy {
+    position: relative;
+    z-index: 1;
+    padding: 1.5rem 1.1rem 1.35rem;
+    /* Hero sits on media — lock to light text for contrast regardless of theme. */
+    color: #fffcf5;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45), 0 8px 24px rgba(0, 0, 0, 0.35);
+}
+
+.proj-ux-eyebrow {
+    margin: 0 0 0.45rem;
+    font-family: "JetBrains Mono", monospace;
+    font-size: 0.68rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: color-mix(in srgb, var(--project-modal-accent, var(--accent)) 55%, #fffcf5);
+}
+
+.proj-ux-title {
+    margin: 0;
+    font-family: "Playfair Display", Georgia, serif;
+    font-size: clamp(1.55rem, 4vw, 2.15rem);
+    font-weight: 600;
+    line-height: 1.15;
+    letter-spacing: -0.01em;
+    color: #fffcf5;
+}
+
+.proj-ux-role {
+    margin: 0.45rem 0 0;
+    font-size: 0.92rem;
+    color: rgba(255, 252, 245, 0.84);
+}
+
+.proj-ux-cta-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 1rem;
+}
+
+.proj-ux-cta {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 36px;
+    padding: 0 16px;
+    border-radius: 999px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    text-decoration: none;
+    text-shadow: none;
+    background: #fffcf5;
+    color: #151515;
+    border: 1px solid #fffcf5;
+    transition: transform 140ms ease, filter 140ms ease, background 140ms ease;
+}
+
+.proj-ux-cta:hover {
+    height: 36px;
+    padding: 0 16px;
+    filter: none;
+    transform: translateY(-1px);
+    color: #151515;
+    background: #fff;
+    text-decoration: none;
+}
+
+.proj-ux-cta--ghost {
+    background: rgba(255, 252, 245, 0.12);
+    color: #fffcf5;
+    border-color: rgba(255, 252, 245, 0.55);
+    backdrop-filter: blur(6px);
+}
+
+.proj-ux-cta--ghost:hover {
+    background: rgba(255, 252, 245, 0.22);
+    color: #fffcf5;
+}
+
+.proj-ux-band {
+    padding: 1.15rem 0.15rem 0.35rem;
+    border-bottom: 1px solid color-mix(in srgb, var(--project-modal-text, var(--text)) 14%, transparent);
+    color: var(--project-modal-text, var(--text));
+}
+
+.proj-ux-band--challenge {
+    padding-top: 0.35rem;
+}
+
+.proj-ux-kicker {
+    margin: 0 0 0.55rem;
+    font-family: "Playfair Display", Georgia, serif;
+    font-style: italic;
+    font-size: 1.2rem;
+    color: var(--project-modal-accent, var(--primary));
+}
+
+.proj-ux-lede p,
+.proj-ux-outcome p {
+    font-size: 1.02rem;
+    line-height: 1.65;
+    color: var(--project-modal-text, var(--text));
+}
+
+.proj-win--ux .tag-row {
+    margin-bottom: 0.15rem;
+}
+
+.proj-win--ux .tag {
+    background: color-mix(in srgb, var(--project-modal-text, var(--text)) 8%, var(--project-modal-bg, #fff));
+    border-color: color-mix(in srgb, var(--project-modal-text, var(--text)) 28%, transparent);
+    color: var(--project-modal-text, var(--text));
+    font-style: normal;
+}
+
+.proj-win--ux .tag--method {
+    background: color-mix(in srgb, var(--project-modal-accent, var(--accent)) 12%, var(--project-modal-bg, #fff));
+    border-style: solid;
+    border-color: color-mix(in srgb, var(--project-modal-accent, var(--accent)) 40%, transparent);
+    color: var(--project-modal-text, var(--text));
+    font-style: normal;
+}
+
+.proj-ux-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 0.65rem;
+    margin-top: 0.85rem;
+}
+
+@media (min-width: 520px) {
+    .proj-ux-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+.proj-ux-card {
+    padding: 0.85rem 0.9rem;
+    border-radius: 12px;
+    background: color-mix(in srgb, var(--project-modal-text, var(--text)) 6%, var(--project-modal-bg, #fff));
+    border: 1px solid color-mix(in srgb, var(--project-modal-text, var(--text)) 16%, transparent);
+}
+
+.proj-ux-card h4 {
+    margin: 0 0 0.35rem;
+    font-family: "JetBrains Mono", monospace;
+    font-size: 0.68rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--project-modal-accent, var(--accent));
+}
+
+.proj-ux-card p {
+    margin: 0;
+    font-size: 0.9rem;
+    line-height: 1.55;
+    color: var(--project-modal-text, var(--text));
+}
+
+.proj-ux-metric-band {
+    margin: 1rem 0 0.35rem;
+    padding: 1.1rem 1rem;
+    border-radius: 14px;
+    background:
+        linear-gradient(
+            135deg,
+            color-mix(in srgb, var(--project-modal-accent, var(--accent)) 22%, var(--project-modal-bg, #fff)),
+            color-mix(in srgb, var(--project-modal-accent, var(--accent)) 8%, var(--project-modal-bg, #fff))
+        );
+    border: 1px solid color-mix(in srgb, var(--project-modal-accent, var(--accent)) 35%, transparent);
+    text-align: center;
+    color: var(--project-modal-text, var(--text));
+}
+
+.proj-ux-metric-band .proj-win-metric {
+    margin: 0.2rem 0 0;
+    font-size: 1.25rem;
+    color: var(--project-modal-text, var(--text));
+}
+
+.proj-win--ux .proj-win-hero {
+    border-bottom: none;
+}
+
+.proj-win--ux .peek-section-links {
+    margin-top: 1rem;
+    padding-top: 0.25rem;
+    border-top: none;
+}
+
+/* ========== CODE: GitHub README feel ========== */
+.proj-win--code .proj-win-page {
+    background: color-mix(in srgb, var(--project-modal-bg, #0d1117) 88%, #010409);
+}
+
+.proj-readme-header {
+    padding: 0.35rem 0 0.85rem;
+    margin-bottom: 0.35rem;
+    border-bottom: 1px solid color-mix(in srgb, var(--project-modal-text, var(--text)) 14%, transparent);
+}
+
+.proj-readme-title {
+    margin: 0 0 0.65rem;
+    font-size: 1.35rem;
+    font-weight: 700;
+    line-height: 1.25;
+    font-family: "Poppins", sans-serif;
+}
+
+.proj-readme-badges {
+    margin-bottom: 0.75rem;
+}
+
+.proj-readme-prereq {
+    margin: 0 0 0.65rem;
+    font-size: 0.85rem;
+    line-height: 1.5;
+    color: var(--project-modal-muted, color-mix(in srgb, var(--project-modal-text, var(--text)) 70%, transparent));
+}
+
+.proj-win--code .peek-section {
+    border: 1px solid color-mix(in srgb, var(--project-modal-text, var(--text)) 16%, transparent);
+    border-radius: 8px;
+    padding: 0.85rem 0.9rem;
+    margin-top: 0.75rem;
+    background: color-mix(in srgb, var(--project-modal-text, var(--text)) 3%, transparent);
+}
+
+.proj-win--code .peek-section-title {
+    font-family: "JetBrains Mono", monospace;
+    text-transform: none;
+    letter-spacing: 0;
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: var(--project-modal-text, var(--text));
+    border-bottom: 1px solid color-mix(in srgb, var(--project-modal-text, var(--text)) 12%, transparent);
+    padding-bottom: 0.4rem;
+    margin-bottom: 0.65rem;
+}
+
+.proj-win--code .peek-section-title::before {
+    content: "# ";
+    color: var(--project-modal-accent, var(--accent));
+    font-weight: 700;
+}
+
 /* --- Tag chips --- */
 .proj-win-tags {
     padding: 0.6rem 0.6rem 0;
@@ -184,6 +810,8 @@
     list-style: none;
     display: flex;
     flex-wrap: wrap;
+    justify-content: flex-start;
+    align-items: center;
     gap: 0.4rem;
     margin: 0;
     padding: 0;
@@ -221,50 +849,115 @@
     font-style: italic;
 }
 
-/* --- Body --- */
-.proj-win-body {
-    padding: 0.25rem 0.6rem 1rem;
-    font-size: 0.9rem;
-}
-
-.proj-win--website .peek-section,
-.proj-win--ux .peek-section {
-    border-left: 3px solid color-mix(in srgb, var(--project-modal-accent, var(--primary)) 60%, transparent);
-    padding-left: 0.6rem;
-}
-
-.proj-win--website .peek-gallery {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 0.6rem;
-}
-
-.proj-win--code .proj-win-body {
-    font-family: "JetBrains Mono", monospace;
-    font-size: 0.8rem;
-}
-
-.proj-win--code .peek-section {
+/* --- Copyable code snippets (code projects) --- */
+.proj-snippet {
+    margin: 0.6rem 0 0;
     border: 1px solid color-mix(in srgb, var(--project-modal-text, var(--text)) 22%, transparent);
     border-radius: 8px;
-    padding: 0.75rem;
-    margin-top: 0.75rem;
+    overflow: hidden;
+    background: color-mix(in srgb, var(--project-modal-text, var(--text)) 5%, transparent);
 }
 
-.proj-win--code .peek-section-title {
+.proj-snippet-head {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.35rem 0.6rem;
+    border-bottom: 1px solid
+        color-mix(in srgb, var(--project-modal-text, var(--text)) 14%, transparent);
+    font-family: "JetBrains Mono", monospace;
+    font-size: 0.7rem;
+}
+
+.proj-snippet-label {
+    font-weight: 600;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.proj-snippet-lang {
+    color: color-mix(in srgb, var(--project-modal-text, var(--text)) 55%, transparent);
     text-transform: lowercase;
-    letter-spacing: 0.04em;
 }
 
-.proj-win--ux .peek-section:first-child .peek-section-title {
-    font-family: "Instrument Serif", serif;
-    font-style: italic;
-    font-size: 1.3rem;
+.proj-snippet-copy {
+    margin-left: auto;
+    flex: 0 0 auto;
+    font: inherit;
+    width: 28px;
+    height: 28px;
+    min-width: 28px;
+    padding: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 8px;
+    border: 1px solid color-mix(in srgb, var(--project-modal-accent, var(--accent)) 55%, transparent);
+    background: color-mix(in srgb, var(--project-modal-accent, var(--accent)) 14%, transparent);
+    color: var(--project-modal-text, var(--text));
+    cursor: pointer;
+}
+
+.proj-snippet-copy:hover {
+    width: 28px;
+    height: 28px;
+    min-width: 28px;
+    padding: 0;
+    background: color-mix(in srgb, var(--project-modal-accent, var(--accent)) 30%, transparent);
+    color: var(--project-modal-text, var(--text));
+}
+
+.proj-snippet-copy.is-copied {
+    background: var(--project-modal-accent, var(--accent));
+    color: var(--project-modal-bg, var(--background));
+    border-color: var(--project-modal-accent, var(--accent));
+}
+
+.proj-snippet-icon {
+    display: block;
+    flex: 0 0 auto;
+}
+
+.proj-snippet-code {
+    margin: 0;
+    padding: 0.6rem;
+    overflow-x: auto;
+    font-family: "JetBrains Mono", monospace;
+    font-size: 0.72rem;
+    line-height: 1.55;
+    tab-size: 2;
+}
+
+.proj-snippet-code code {
+    white-space: pre;
+}
+
+/* --- Impact stat (ux) --- */
+.proj-win-metric {
+    font-size: 1rem;
+    font-weight: 600;
     color: var(--project-modal-accent, var(--primary));
 }
 
+/* --- Body --- */
+.proj-win-body {
+    padding: 0.35rem 0.85rem 1.15rem;
+    font-size: 0.9rem;
+}
+
+.proj-win--website .peek-gallery,
 .proj-win--ux .peek-gallery {
     display: grid;
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 0.6rem;
+}
+
+.proj-snippet:first-child {
+    margin-top: 0;
+}
+
+.proj-snippet--install {
+    margin-top: 0.35rem;
+    background: color-mix(in srgb, var(--project-modal-text, var(--text)) 7%, transparent);
 }

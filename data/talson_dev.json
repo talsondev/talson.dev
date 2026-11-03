@@ -6,8 +6,8 @@
   "status": "Live",
   "liveUrl": "https://talson.dev",
   "tagline": "A Fresh Start",
-  "problem": "After graduating from SAIT, I spent a few months trying to get a custom portfolio site off the ground. I was hosting a block built portfolio off of framer, but decided I need to try building something that shows off some of my skills.",
-  "solution": "After watching a video from theprimeagen, I realized that it might be fun to build an ultra optimized website. I started planning what would be my attempt at the 14KB site. Which you are looking at right now. Technically it is not a true 14KB site but it has been designed to stay under the 14KB first packet limit that the TCP slow start algorithm loves.",
+  "problem": "After SAIT, my portfolio lived on a Framer block site. It worked, but it didn’t show how I actually build — performance, interaction design, and hand-written UI were invisible.",
+  "solution": "I rebuilt talson.dev as a custom, performance-first site aimed at the 14KB first-packet budget. Motion.dev handles animation, project data drives the case studies, and the Win98-style project windows double as both portfolio chrome and a demo of interaction craft.",
   "stack": [
     "HTML",
     "CSS",

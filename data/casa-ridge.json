@@ -5,7 +5,8 @@
   "company": "Neu Digital",
   "status": "Live",
   "liveUrl": "https://casaridge.com/",
-  "problem": "I worked with Neu Digital, designing the website in Figma and then building the website from the design guide.",
+  "problem": "Casa Ridge needed a multi-page architecture site that matched a refined brand — calm typography, strong photography, and a layout that felt residential rather than template-generic. This was a second internship project at Neu Digital.",
+  "solution": "I designed the site in Figma, locked a style guide with the team, then implemented it in Eleventy with SCSS and Codestitch patterns. Design-to-build stayed tight so the live Netlify site matched the comps without a long handoff cycle.",
   "stack": [
     "HTML",
     "CSS",

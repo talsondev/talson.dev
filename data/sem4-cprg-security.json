@@ -3,11 +3,13 @@
   "slug": "sem4-cprg-security",
   "title": "Secure Web Application Project: Authentication, RBAC, and Best Practices",
   "repoUrl": "https://github.com/talsondev/sem4-cprg-security",
+  "problem": "Student apps often ship with plaintext passwords, open routes, and no real session model. I needed a full-stack reference for auth, RBAC, and OWASP-minded hardening on React + Express — something I could reuse, not just demo once.",
   "primaryLanguage": "Typescript",
   "libraries": [
-    "react",
+    "React",
     "react-dom",
-    "express",
+    "Express",
+    "MongoDB",
     "passport",
     "bcrypt",
     "helmet",
@@ -20,18 +22,34 @@
     "express-rate-limit",
     "express-session",
     "express-validator",
-    "helmet",
     "mongoose",
     "jsonwebtoken"
   ],
+  "role": "Sole developer — designed the architecture, implemented the full auth stack, and wrote the security documentation.",
+  "decisions": "Express MVC keeps each layer (auth, RBAC, validation, rate limits) as explicit middleware. JWTs stay stateless; CSRF + same-site cookies cover browser sessions; bcrypt (cost 12), Helmet, and rate limiting handle the basics. The hard part was JWT expiry vs CSRF without breaking UX — solved by splitting auth token from session cookie and checking CSRF on every state-changing route.",
+  "impact": "All routes sit behind verifyToken + RBAC. No plaintext credentials, default brute-force protection and security headers, and a documented threat model so the patterns transfer to later projects.",
+  "snippets": [
+    {
+      "label": "JWT verification middleware",
+      "language": "typescript",
+      "code": "import jwt from \"jsonwebtoken\";\n\nexport function verifyToken(req, res, next) {\n  const header = req.headers.authorization;\n  if (!header?.startsWith(\"Bearer \")) {\n    return res.status(401).json({ error: \"Missing bearer token\" });\n  }\n  try {\n    req.user = jwt.verify(header.slice(7), process.env.JWT_SECRET);\n    next();\n  } catch {\n    res.status(401).json({ error: \"Invalid or expired token\" });\n  }\n}"
+    },
+    {
+      "label": "Role-based access control guard",
+      "language": "typescript",
+      "code": "export function requireRole(...roles) {\n  return (req, res, next) => {\n    if (!roles.includes(req.user?.role)) {\n      return res.status(403).json({ error: \"Insufficient permissions\" });\n    }\n    next();\n  };\n}\n\n// router.delete(\"/users/:id\", verifyToken, requireRole(\"admin\"), deleteUser);"
+    },
+    {
+      "label": "Password hashing",
+      "language": "typescript",
+      "code": "import bcrypt from \"bcrypt\";\n\nexport async function hashPassword(plain) {\n  return bcrypt.hash(plain, 12); // cost factor 12\n}\n\nexport async function verifyPassword(plain, hash) {\n  return bcrypt.compare(plain, hash);\n}"
+    }
+  ],
   "environment": "Visual Studio Code, Live Preview",
-  "hardestPart": "This project was difficult due to needing to build a complex full stack security backend, without having been taught about full stack architecture. My school curriculum was unfortunately not very organized and my class missed out on learning key security patterns, data structures, and code management methods.",
-  "architecture": "Client-Server REST API following a modular MVC (Model-View-Controller) pattern",
-  "perfSecurity": "This project has:\n- Authentication\n- Role Based Authorization Control(RBAC)\n- Session Management\n- Data Protection/Validation\n- Vulnerability Mitigation\nYou can read more in the repository documentation.",
-  "lessonsLearned": "Building this project taught me that security has significantly more complexity than I expected. It’s one thing to hash a password with Bcrypt, but it’s a much bigger challenge to sync JWTs and CSRF protection without ruining the user experience. I realized that implementing invisible security is difficult, and that properly identifying the seams at which different utilities interact is important in order to optimize for UX.",
-  "futureImprovements": "Next time, I’d add Refresh Tokens so users don't get logged out every 15 minutes and implement Blind Indexing to make searching through encrypted database fields much faster.",
   "prerequisites": "Node.js (v14 or higher), npm, MongoDB, Git",
   "installCommand": "npm install \n mkdir certs \n openssl req -x509 -newkey rsa:2048 -keyout certs/key.pem -out certs/cert.pem -sha256 -days 365 -nodes -subj \"/CN=localhost\"",
+  "lessonsLearned": "Hashing a password is easy; keeping JWT + CSRF seams invisible to the user is not. Security work is mostly about where systems meet — and designing those seams so UX doesn’t pay for it.",
+  "futureImprovements": "Add refresh tokens so sessions don’t die every 15 minutes, and blind indexing for faster search over encrypted fields.",
   "heroBackgroundImage": "/assets/sem4-cprg-security/website.webp",
   "colorPrimary": "#000",
   "colorSecondary": "#1e2939",

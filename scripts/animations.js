@@ -1,65 +1,63 @@
-import { animate, inView, stagger } from "https://cdn.jsdelivr.net/npm/motion@latest/+esm"
+import { animate, inView } from "https://cdn.jsdelivr.net/npm/motion@latest/+esm"
 
-// Defer animation setup to avoid competing with initial WebGL rendering
-// This gives the shader/renderer time to warm up first
+// Hero title is the TALSON logo morph (scripts/talson-logo.js).
+// This file only handles section entrance animations.
+
 function initializeAnimations() {
+  if (document.body.dataset.motionStarted === "1") return;
+  document.body.dataset.motionStarted = "1";
   console.log('[Motion Animations] Initializing at', Math.round(performance.now()), 'ms');
 
-  const nameElement = document.getElementById("name");
-  if (!nameElement) {
-    console.log('[Motion Animations] name element not found');
-    return;
-  }
-
-  nameElement.style.visibility = "visible";
-
-  const text = nameElement.innerText;
-  nameElement.innerHTML = text
-    .split("")
-    .map(char => `<span style="display: inline-block; opacity: 0;">${char}</span>`)
-    .join("");
-
-  const letters = nameElement.querySelectorAll("span");
-
-  inView(nameElement, () => {
-    console.log('[Motion Animations] Name animation triggered');
-    animate(
-      letters,
-      { opacity: [0, 1], y: [20, 0] },
-      { duration: 0.3, delay: stagger(0.05) }
-    );
-  }, { once: true });
-
   const elements = [
-    document.getElementById("hero-h2"),
-    document.getElementById("hero-p1"),
-    document.getElementById("hero-p2"),
     document.getElementById("about"),
-    document.getElementById("experience"),
+    document.getElementById("skills"),
     document.getElementById("tech-stack"),
     document.getElementById("projects")
   ];
 
   elements.forEach((el) => {
-    if (el) {
-      // Add will-change to hint browser about animations
-      el.style.willChange = "opacity, transform";
+    if (!el) return;
 
-      inView(el, (info) => {
-        console.log('[Motion Animations] Element animation triggered:', el.id);
-        animate(el,
-          { opacity: [0, 1], y: [50, 0] },
-          { duration: 0.5, delay: 0.5 }
-        );
-      }, { once: true });
-    }
+    el.style.willChange = "opacity, transform";
+    el.style.opacity = "0";
+
+    inView(el, () => {
+      console.log('[Motion Animations] Element animation triggered:', el.id);
+      animate(
+        el,
+        { opacity: [0, 1], y: [50, 0] },
+        { duration: 0.5, delay: 0.15 }
+      );
+    }, { once: true });
   });
 }
 
-// Defer animation initialization by 800ms to let WebGL render cycle start
-// This prevents layout thrashing during initial frame renders
-console.log('[Motion Animations] Scheduling initialization at 800ms');
-setTimeout(() => {
-  console.log('[Motion Animations] 800ms timer fired, calling initializeAnimations');
-  initializeAnimations();
-}, 800);
+function startWhenReady() {
+  const boot = () => {
+    console.log('[Motion Animations] Starting section animations');
+    initializeAnimations();
+  };
+
+  if (document.body.classList.contains("logo-ready")) {
+    boot();
+    return;
+  }
+
+  // Wait for logo intro (or reduced-motion skip), with a safety timeout
+  const onReady = () => {
+    document.removeEventListener("talson-logo-ready", onReady);
+    boot();
+  };
+  document.addEventListener("talson-logo-ready", onReady, { once: true });
+  setTimeout(() => {
+    document.removeEventListener("talson-logo-ready", onReady);
+    if (!document.body.dataset.motionStarted) boot();
+  }, 4200);
+}
+
+console.log('[Motion Animations] Waiting for logo-ready');
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", startWhenReady, { once: true });
+} else {
+  startWhenReady();
+}
