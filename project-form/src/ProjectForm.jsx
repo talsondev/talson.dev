@@ -1,4 +1,5 @@
-import { useMemo, useState } from "react";
+import { useRef, useState } from "react";
+import { serializeProject, slugify, WEBSITE_LAYOUTS } from "./projectSerializer.js";
 
 const fieldConfig = {
   website: [
@@ -100,67 +101,124 @@ const fieldConfig = {
   ],
 };
 
-const commaSeparatedFields = [
-  "stack",
-  "keyFeatures",
-  "gallery",
-  "methods",
-  "libraries",
-  "principles",
-  "foundations",
-];
-
-/* Snippets textarea format: blocks separated by ---, first line "Label | language". */
-function parseSnippets(raw) {
-  return String(raw || "")
-    .replace(/\r/g, "")
-    .split(/\n-{3,}\n/)
-    .map((block) => {
-      const lines = block.split("\n");
-      const head = (lines.shift() || "").split("|");
-      const label = (head[0] || "").trim();
-      const language = (head[1] || "").trim();
-      const code = lines.join("\n").trim();
-      if (!code) return null;
-      return { label: label || "Snippet", language, code };
-    })
-    .filter(Boolean);
+function Field({ label, value, onChange, type = "text", required, ...props }) {
+  const Control = type === "textarea" ? "textarea" : "input";
+  return (
+    <div>
+      <label>
+        {label}<br />
+        <Control
+          {...(type === "textarea" ? { rows: 3 } : { type })}
+          {...props}
+          required={required}
+          pattern={type === "text" && required ? ".*\\S.*" : undefined}
+          value={value ?? ""}
+          onChange={(e) => onChange(e.target.value)}
+        />
+      </label>
+    </div>
+  );
 }
 
-/* Collection textarea format: folders separated by ---, first line "Folder | description".
-   File lines are "FileName | language | description"; other lines become that file's code. */
-function parseCollection(raw) {
-  return String(raw || "")
-    .replace(/\r/g, "")
-    .split(/\n-{3,}\n/)
-    .map((block) => {
-      const lines = block.split("\n");
-      const head = (lines.shift() || "").split("|");
-      const name = (head[0] || "").trim();
-      const description = (head[1] || "").trim();
-      if (!name) return null;
-
-      const files = [];
-      lines.forEach((line) => {
-        if (line.includes("|")) {
-          const parts = line.split("|").map((s) => s.trim());
-          files.push({ name: parts[0], language: parts[1] || "", description: parts[2] || "", code: "" });
-        } else if (files.length && line.trim()) {
-          files[files.length - 1].code = `${files[files.length - 1].code}${files[files.length - 1].code ? "\n" : ""}${line}`;
-        }
-      });
-
-      return { name, description, files };
-    })
-    .filter(Boolean);
+function RepeatableFields({ label, itemLabel, items = [], onChange, renderItem }) {
+  const nextId = useRef(0);
+  return (
+    <fieldset>
+      <legend>{label}</legend>
+      {items.map((item, index) => (
+        <fieldset key={item.id}>
+          <legend>{itemLabel} {index + 1}</legend>
+          {renderItem(item, (name, value) => onChange(items.map((row) => row.id === item.id ? { ...row, [name]: value } : row)))}
+          <button type="button" onClick={() => onChange(items.filter((row) => row.id !== item.id))}>
+            Remove {itemLabel.toLowerCase()} {index + 1}
+          </button>
+        </fieldset>
+      ))}
+      <button type="button" onClick={() => onChange([...items, { id: nextId.current++ }])}>
+        Add {itemLabel.toLowerCase()}
+      </button>
+    </fieldset>
+  );
 }
 
-function slugify(value) {
-  return String(value || "")
-    .toLowerCase()
-    .trim()
-    .replace(/[^a-z0-9]+/g, "_")
-    .replace(/^_+|_+$/g, "") || "project";
+function TextList({ label, itemLabel, items, onChange }) {
+  return (
+    <RepeatableFields label={label} itemLabel={itemLabel} items={items} onChange={onChange}
+      renderItem={(item, update) => (
+        <Field label={itemLabel} value={item.text} onChange={(value) => update("text", value)} />
+      )}
+    />
+  );
+}
+
+function FactList({ label, itemLabel, items, onChange }) {
+  return (
+    <RepeatableFields label={label} itemLabel={itemLabel} items={items} onChange={onChange}
+      renderItem={(item, update) => (
+        <>
+          <Field label="Value (e.g. 66.7%)" value={item.value} onChange={(value) => update("value", value)} required />
+          <Field label="Label" value={item.label} onChange={(value) => update("label", value)} required />
+        </>
+      )}
+    />
+  );
+}
+
+function StageList({ items, onChange }) {
+  return (
+    <RepeatableFields label="Design stages" itemLabel="Stage" items={items} onChange={onChange}
+      renderItem={(stage, updateStage) => (
+        <>
+          <Field label="Stage title" value={stage.title} onChange={(value) => updateStage("title", value)} required />
+          <Field label="Stage body" type="textarea" value={stage.body} onChange={(value) => updateStage("body", value)} />
+          <RepeatableFields label="Stage images" itemLabel="Image" items={stage.images} onChange={(value) => updateStage("images", value)}
+            renderItem={(image, updateImage) => (
+              <>
+                <Field label="Image path or URL" placeholder="/assets/plata-ux/welcome.png" value={image.src} onChange={(value) => updateImage("src", value)} required />
+                <Field label="Image alt text" value={image.alt} onChange={(value) => updateImage("alt", value)} />
+                <Field label="Caption" value={image.caption} onChange={(value) => updateImage("caption", value)} />
+                <Field label="Image width (px)" type="number" min="1" step="1" value={image.width} onChange={(value) => updateImage("width", value)} />
+                <Field label="Image height (px)" type="number" min="1" step="1" value={image.height} onChange={(value) => updateImage("height", value)} />
+              </>
+            )}
+          />
+        </>
+      )}
+    />
+  );
+}
+
+function CaseStudyFields({ study = {}, onChange }) {
+  const credit = study.credit || {};
+  const updateCredit = (name, value) => onChange("credit", { ...credit, [name]: value });
+  return (
+    <fieldset>
+      <legend>Detailed case study (optional)</legend>
+      <Field label="Headline" value={study.headline} onChange={(value) => onChange("headline", value)} />
+      <Field label="Overview" type="textarea" value={study.overview} onChange={(value) => onChange("overview", value)} />
+      <Field label="Year" placeholder="2024" value={study.year} onChange={(value) => onChange("year", value)} />
+      <Field label="Industry" value={study.industry} onChange={(value) => onChange("industry", value)} />
+      <TextList label="Tools" itemLabel="Tool" items={study.tools} onChange={(value) => onChange("tools", value)} />
+      <fieldset>
+        <legend>Hero image details</legend>
+        <p>Set the hero image path in the project fields above.</p>
+        <Field label="Hero image alt text" value={study.heroAlt} onChange={(value) => onChange("heroAlt", value)} />
+        <Field label="Hero image width (px)" type="number" min="1" step="1" value={study.heroWidth} onChange={(value) => onChange("heroWidth", value)} />
+        <Field label="Hero image height (px)" type="number" min="1" step="1" value={study.heroHeight} onChange={(value) => onChange("heroHeight", value)} />
+      </fieldset>
+      <FactList label="Research findings" itemLabel="Finding" items={study.findings} onChange={(value) => onChange("findings", value)} />
+      <FactList label="Feature priorities" itemLabel="Priority" items={study.priorities} onChange={(value) => onChange("priorities", value)} />
+      <StageList items={study.stages} onChange={(value) => onChange("stages", value)} />
+      <TextList label="Next steps" itemLabel="Next step" items={study.nextSteps} onChange={(value) => onChange("nextSteps", value)} />
+      <Field label="Success metric heading" value={study.metricLabel} onChange={(value) => onChange("metricLabel", value)} />
+      <fieldset>
+        <legend>Credit</legend>
+        <Field label="Credit link label" value={credit.label} onChange={(value) => updateCredit("label", value)} />
+        <Field label="Credit URL" type="url" placeholder="https://example.com/case-study" value={credit.url} onChange={(value) => updateCredit("url", value)} />
+        <Field label="Credit note" type="textarea" value={credit.note} onChange={(value) => updateCredit("note", value)} />
+      </fieldset>
+    </fieldset>
+  );
 }
 
 function downloadJson(fileName, payload) {
@@ -179,13 +237,15 @@ export default function ProjectForm() {
   const [projects, setProjects] = useState([]);
   const [form, setForm] = useState({});
 
-  const inferredSlug = useMemo(() => {
-    if (!form.title) return "";
-    return slugify(form.slug || form.title);
-  }, [form.slug, form.title]);
+  const inferredSlug = form.title ? form.slug || slugify(form.title) : "";
+  const websiteLayout = form.websiteLayout || "showcase";
 
-  const handleChange = (e) => {
-    setForm({ ...form, [e.target.name]: e.target.value });
+  const setField = (name, value) => setForm((current) => ({ ...current, [name]: value }));
+
+  const handleChange = (e) => setField(e.target.name, e.target.value);
+
+  const setCaseStudyField = (name, value) => {
+    setForm((current) => ({ ...current, caseStudy: { ...current.caseStudy, [name]: value } }));
   };
 
   const handleTypeChange = (e) => {
@@ -193,36 +253,12 @@ export default function ProjectForm() {
     setForm({});
   };
 
-  const handleAdd = () => {
-    if (!form.title) return;
+  const handleAdd = (e) => {
+    e.preventDefault();
+    const newProject = serializeProject(projectType, form, fieldConfig[projectType]);
+    if (!newProject) return;
 
-    const slug = slugify(form.slug || form.title);
-    const newProject = { projectType, slug };
-
-    fieldConfig[projectType].forEach((field) => {
-      if (form[field.name]) {
-        newProject[field.name] = form[field.name];
-      }
-    });
-
-    commaSeparatedFields.forEach((field) => {
-      if (newProject[field]) {
-        newProject[field] = newProject[field]
-          .split(",")
-          .map((s) => s.trim())
-          .filter(Boolean);
-      }
-    });
-
-    if (newProject.snippets) {
-      newProject.snippets = parseSnippets(newProject.snippets);
-    }
-
-    if (newProject.collection) {
-      newProject.collection = parseCollection(newProject.collection);
-    }
-
-    setProjects([...projects, newProject]);
+    setProjects((current) => [...current, newProject]);
     setForm({});
   };
 
@@ -236,63 +272,91 @@ export default function ProjectForm() {
   };
 
   return (
-    <div style={{ maxWidth: "700px", margin: "2rem auto", padding: "1rem", fontFamily: "sans-serif" }}>
+    <div style={{ maxWidth: "700px", margin: "2rem auto", padding: "1rem" }}>
       <h2>Add Project</h2>
 
       <div style={{ display: "flex", gap: "15px", marginBottom: "1.5rem" }}>
         <label>
-          <input type="radio" value="website" checked={projectType === "website"} onChange={handleTypeChange} />{" "}
-          Standard Website
+          <input type="radio" name="projectType" value="website" checked={projectType === "website"} onChange={handleTypeChange} />{" "}
+          Website
         </label>
         <label>
-          <input type="radio" value="ux" checked={projectType === "ux"} onChange={handleTypeChange} /> UX Case Study
+          <input type="radio" name="projectType" value="ux" checked={projectType === "ux"} onChange={handleTypeChange} /> UX Case Study
         </label>
         <label>
-          <input type="radio" value="code" checked={projectType === "code"} onChange={handleTypeChange} /> Code/Git Repo
+          <input type="radio" name="projectType" value="code" checked={projectType === "code"} onChange={handleTypeChange} /> Code/Git Repo
         </label>
         <label>
-          <input type="radio" value="design-system" checked={projectType === "design-system"} onChange={handleTypeChange} /> Design System
+          <input type="radio" name="projectType" value="design-system" checked={projectType === "design-system"} onChange={handleTypeChange} /> Design System
         </label>
       </div>
 
-      <div style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
-        {fieldConfig[projectType].map((field) => {
-          if (field.type === "textarea") {
+      <form onSubmit={handleAdd}>
+        <div style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
+          {projectType === "website" && (
+            <label>
+              Website layout{" "}
+              <select value={websiteLayout} onChange={(e) => setField("websiteLayout", e.target.value)}>
+                {Object.entries(WEBSITE_LAYOUTS).map(([value, label]) => (
+                  <option key={value} value={value}>{label}</option>
+                ))}
+              </select>
+            </label>
+          )}
+          {fieldConfig[projectType].map((field) => {
+            if (field.type === "textarea") {
+              return (
+                <textarea
+                  key={field.name}
+                  name={field.name}
+                  placeholder={field.placeholder}
+                  value={form[field.name] || ""}
+                  onChange={handleChange}
+                  style={{ padding: "8px", minHeight: "80px" }}
+                />
+              );
+            }
+
             return (
-              <textarea
+              <input
                 key={field.name}
                 name={field.name}
                 placeholder={field.placeholder}
                 value={form[field.name] || ""}
                 onChange={handleChange}
-                style={{ padding: "8px", minHeight: "80px" }}
+                required={field.name === "title"}
+                pattern={field.name === "title" ? ".*\\S.*" : undefined}
+                style={{ padding: "8px" }}
               />
             );
-          }
+          })}
+          <Field label="Project card summary (optional)" type="textarea" value={form.summary} onChange={(value) => setField("summary", value)} />
+          {projectType === "website" && (
+            <Field label="Impact / outcome (optional)" type="textarea" value={form.impact} onChange={(value) => setField("impact", value)} />
+          )}
+          {projectType === "website" && websiteLayout === "landingpage" && (
+            <Field label="Live site link label (optional)" placeholder="e.g. Try the demo" value={form.callToAction} onChange={(value) => setField("callToAction", value)} />
+          )}
+          {projectType === "website" && websiteLayout === "e-commerce" && (
+            <>
+              <TextList label="Commerce features (optional)" itemLabel="Commerce feature" items={form.commerceFeatures} onChange={(value) => setField("commerceFeatures", value)} />
+              <FactList label="Measured commerce metrics (optional)" itemLabel="Metric" items={form.commerceMetrics} onChange={(value) => setField("commerceMetrics", value)} />
+            </>
+          )}
+          {projectType === "ux" && <CaseStudyFields study={form.caseStudy} onChange={setCaseStudyField} />}
+        </div>
 
-          return (
-            <input
-              key={field.name}
-              name={field.name}
-              placeholder={field.placeholder}
-              value={form[field.name] || ""}
-              onChange={handleChange}
-              style={{ padding: "8px" }}
-            />
-          );
-        })}
-      </div>
+        <p style={{ marginTop: "0.5rem", fontSize: "0.9rem", color: "#555" }}>
+          Output file: <strong>{inferredSlug || "project"}.json</strong>
+        </p>
 
-      <p style={{ marginTop: "0.5rem", fontSize: "0.9rem", color: "#555" }}>
-        Output file: <strong>{inferredSlug || "project"}.json</strong>
-      </p>
-
-      <button
-        onClick={handleAdd}
-        style={{ marginTop: "1rem", padding: "10px 15px", cursor: "pointer", background: "#0070f3", color: "white", border: "none", borderRadius: "4px" }}
-      >
-        Add Project
-      </button>
+        <button
+          type="submit"
+          style={{ marginTop: "1rem", padding: "10px 15px", cursor: "pointer", background: "#0070f3", color: "white", border: "none", borderRadius: "4px" }}
+        >
+          Add Project
+        </button>
+      </form>
 
       <h3 style={{ marginTop: "2rem" }}>Preview List</h3>
       {projects.map((p, i) => (
@@ -303,9 +367,13 @@ export default function ProjectForm() {
 
           <h4 style={{ margin: "0 0 8px 0" }}>{p.title}</h4>
           <p style={{ margin: "0 0 8px 0", color: "#666" }}>slug: {p.slug}</p>
+          {p.summary && <p><strong>Summary:</strong> {p.summary}</p>}
 
           {p.projectType === "website" && (
             <div style={{ fontSize: "0.9rem" }}>
+              <p><strong>Layout:</strong> {WEBSITE_LAYOUTS[p.websiteLayout]}</p>
+              {p.impact && <p><strong>Impact:</strong> {p.impact}</p>}
+              {p.commerceFeatures && <p><strong>Commerce features:</strong> {p.commerceFeatures.join(", ")}</p>}
               {p.company && <p><strong>Client:</strong> {p.company}</p>}
               {p.tagline && <p><em>"{p.tagline}"</em></p>}
               {p.stack && <p><strong>Stack:</strong> {p.stack.join(", ")}</p>}
@@ -316,7 +384,7 @@ export default function ProjectForm() {
                   {[p.colorPrimary, p.colorSecondary, p.colorAccent].filter(Boolean).join(", ")}
                 </p>
               )}
-              {p.liveUrl && <a href={p.liveUrl} target="_blank" rel="noreferrer">Live URL</a>}
+              {p.liveUrl && <a href={p.liveUrl} target="_blank" rel="noreferrer">{p.callToAction || "Live URL"}</a>}
               {p.githubLink && (
                 <>
                   {" | "}
@@ -328,9 +396,10 @@ export default function ProjectForm() {
 
           {p.projectType === "ux" && (
             <div style={{ fontSize: "0.9rem" }}>
+              {p.caseStudy?.headline && <p><strong>Headline:</strong> {p.caseStudy.headline}</p>}
               {p.role && <p><strong>Role:</strong> {p.role}</p>}
               {p.challenge && <p><strong>Challenge:</strong> {p.challenge}</p>}
-              {p.metric && <p><strong>Success Metric:</strong> {p.metric}</p>}
+              {p.metric && <p><strong>{p.caseStudy?.metricLabel || "Success Metric"}:</strong> {p.metric}</p>}
               {p.prototypes && <a href={p.prototypes} target="_blank" rel="noreferrer">Interactive Prototype</a>}
             </div>
           )}

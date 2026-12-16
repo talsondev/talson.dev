@@ -1,19 +1,27 @@
+.card--dither {
+    position: relative;
+    isolation: isolate;
+}
+
 .dither-field {
     position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    z-index: 0;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    corner-shape: inherit;
     overflow: hidden;
-    pointer-events: auto;
-    background: transparent;
-    opacity: 0.9;
-    mix-blend-mode: multiply;
+    pointer-events: none;
+    color: #000000;
     contain: layout style paint;
 }
 
+.dither-field:not(.is-live) {
+    background: radial-gradient(circle, currentColor 1px, transparent 1.5px) 0 0 / 8px 8px;
+}
+
 .dither-field canvas {
+    position: absolute;
+    inset: 0;
     display: block;
     width: 100%;
     height: 100%;
@@ -21,29 +29,15 @@
     image-rendering: crisp-edges;
 }
 
+.dither-field:not(.is-live) canvas {
+    visibility: hidden;
+}
+
 .dither-field::after {
     content: "";
     position: absolute;
     inset: 0;
-    z-index: 1;
-    pointer-events: none;
-    background: linear-gradient(to bottom,
-            var(--background) 0%,
-            color-mix(in srgb, var(--background), transparent 4%) 18%,
-            color-mix(in srgb, var(--background), transparent 35%) 42%,
-            transparent 72%);
-}
-
-.dither-field .webgl-error {
-    position: absolute;
-    inset: 0;
-    display: grid;
-    place-items: center;
-    margin: 0;
-    padding: 2rem;
-    color: var(--text);
-    text-align: center;
-    font-family: system-ui, sans-serif;
+    background: linear-gradient(to bottom, transparent 30%, color-mix(in srgb, var(--secondary) 75%, transparent));
 }
 
 html {
@@ -60,11 +54,4 @@ main,
 footer {
     position: relative;
     z-index: 1;
-}
-
-/* The fixed contact card lives inside the header — raise the header's
-   stacking context above main content or the card's own z-index is scoped
-   to z-index 1 and gets buried under the page. */
-header {
-    z-index: 40;
 }

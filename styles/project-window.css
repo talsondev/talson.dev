@@ -32,7 +32,7 @@
 }
 
 .proj-win-page {
-    font-family: "Poppins", sans-serif;
+    font-family: var(--font-sans);
     background: var(--project-modal-bg, #fff);
     color: var(--project-modal-text, var(--text));
 }
@@ -206,7 +206,7 @@
 .proj-win-chrome--code {
     background: color-mix(in srgb, var(--project-modal-text, #0d1117) 92%, #010409);
     color: #e6edf3;
-    font-family: "JetBrains Mono", monospace;
+    font-family: var(--font-mono);
     font-size: 0.78rem;
     border-bottom-color: color-mix(in srgb, #e6edf3 14%, transparent);
 }
@@ -265,7 +265,7 @@
 }
 
 .proj-site-label {
-    font-family: "JetBrains Mono", monospace;
+    font-family: var(--font-mono);
     font-size: 0.62rem;
     letter-spacing: 0.1em;
     text-transform: uppercase;
@@ -274,7 +274,7 @@
 
 .proj-site-host {
     min-width: 0;
-    font-family: "JetBrains Mono", monospace;
+    font-family: var(--font-mono);
     font-size: 0.68rem;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -488,6 +488,10 @@
 }
 
 /* ========== UX: marketing / interaction landing page ========== */
+.proj-win--ux .proj-win-page {
+    font-family: var(--font-ux);
+}
+
 .proj-ux-hero {
     position: relative;
     min-height: min(48vh, 360px);
@@ -565,7 +569,7 @@
 
 .proj-ux-eyebrow {
     margin: 0 0 0.45rem;
-    font-family: "JetBrains Mono", monospace;
+    font-family: var(--font-mono);
     font-size: 0.68rem;
     letter-spacing: 0.12em;
     text-transform: uppercase;
@@ -574,7 +578,6 @@
 
 .proj-ux-title {
     margin: 0;
-    font-family: "Playfair Display", Georgia, serif;
     font-size: clamp(1.55rem, 4vw, 2.15rem);
     font-weight: 600;
     line-height: 1.15;
@@ -646,7 +649,6 @@
 
 .proj-ux-kicker {
     margin: 0 0 0.55rem;
-    font-family: "Playfair Display", Georgia, serif;
     font-style: italic;
     font-size: 1.2rem;
     color: var(--project-modal-accent, var(--primary));
@@ -700,7 +702,7 @@
 
 .proj-ux-card h4 {
     margin: 0 0 0.35rem;
-    font-family: "JetBrains Mono", monospace;
+    font-family: var(--font-mono);
     font-size: 0.68rem;
     letter-spacing: 0.08em;
     text-transform: uppercase;
@@ -761,7 +763,7 @@
     font-size: 1.35rem;
     font-weight: 700;
     line-height: 1.25;
-    font-family: "Poppins", sans-serif;
+    font-family: var(--font-sans);
 }
 
 .proj-readme-badges {
@@ -784,7 +786,7 @@
 }
 
 .proj-win--code .peek-section-title {
-    font-family: "JetBrains Mono", monospace;
+    font-family: var(--font-mono);
     text-transform: none;
     letter-spacing: 0;
     font-size: 0.95rem;
@@ -819,7 +821,7 @@
 
 .tag {
     --tag: var(--primary);
-    font-family: "JetBrains Mono", monospace;
+    font-family: var(--font-mono);
     font-size: 0.68rem;
     padding: 3px 9px;
     border-radius: 999px;
@@ -865,7 +867,7 @@
     padding: 0.35rem 0.6rem;
     border-bottom: 1px solid
         color-mix(in srgb, var(--project-modal-text, var(--text)) 14%, transparent);
-    font-family: "JetBrains Mono", monospace;
+    font-family: var(--font-mono);
     font-size: 0.7rem;
 }
 
@@ -923,7 +925,7 @@
     margin: 0;
     padding: 0.6rem;
     overflow-x: auto;
-    font-family: "JetBrains Mono", monospace;
+    font-family: var(--font-mono);
     font-size: 0.72rem;
     line-height: 1.55;
     tab-size: 2;
@@ -969,7 +971,7 @@
     margin-left: 0.45rem;
     padding: 0.12rem 0.5rem;
     border-radius: 999px;
-    font-family: "JetBrains Mono", monospace;
+    font-family: var(--font-mono);
     font-size: 0.62rem;
     letter-spacing: 0.05em;
     background: color-mix(in srgb, var(--project-modal-accent, var(--accent)) 18%, transparent);
@@ -1040,7 +1042,7 @@
 
 .proj-ds-folder-count {
     margin-left: auto;
-    font-family: "JetBrains Mono", monospace;
+    font-family: var(--font-mono);
     font-size: 0.62rem;
     color: color-mix(in srgb, var(--project-modal-text, var(--text)) 55%, transparent);
 }
@@ -1064,7 +1066,7 @@
 
 .proj-ds-file-lang {
     margin-left: auto;
-    font-family: "JetBrains Mono", monospace;
+    font-family: var(--font-mono);
     font-size: 0.6rem;
     letter-spacing: 0.04em;
     text-transform: lowercase;

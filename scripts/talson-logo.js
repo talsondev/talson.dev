@@ -163,12 +163,12 @@ function initTalsonLogo() {
   while (svg.firstChild) svg.removeChild(svg.firstChild);
   const { letterEls, mgEls, wmEls } = buildLetters(svg);
 
-  if ("scrollRestoration" in history) history.scrollRestoration = "manual";
-  scrollTo(0, 0);
-
   const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const historyTraversal = performance.getEntriesByType("navigation")[0]?.type === "back_forward";
+  const skipIntro = reduced || Boolean(location.hash) || historyTraversal;
+  if (!skipIntro) scrollTo(0, 0);
 
-  let introLocked = !reduced;
+  const introLocked = !skipIntro;
   let unlockIntro = null;
   let scrollBlocked = false;
 
@@ -223,6 +223,7 @@ function initTalsonLogo() {
   let prevW = [0, 0, 0, 0, 0, 0];
   let readyFired = false;
   let scrollW = 0;
+  let needsInitialDock = skipIntro;
   let stacked = false;
   let tween = null; // { from, to, start, dur } while a one-shot dock plays
   let prevScrollW = 0;
@@ -233,7 +234,7 @@ function initTalsonLogo() {
 
   function markReady(now) {
     if (readyFired) return;
-    if (!(reduced || now > introEndAt())) return;
+    if (!skipIntro && now <= introEndAt()) return;
     readyFired = true;
     if (unlockIntro) unlockIntro();
     document.documentElement.classList.remove("logo-intro");
@@ -247,10 +248,10 @@ function initTalsonLogo() {
     const t = now - introStart;
     const layout = measureLayout();
 
-    const introWG = reduced
+    const introWG = skipIntro
       ? 1
       : rigid(clamp01((t - (LAST_LAND + HOLD)) / UNSTACK_DUR));
-    const introDone = reduced || introWG >= 0.999;
+    const introDone = introWG >= 0.999;
 
     // Threshold dock: wordmark tracks the slot until a line is crossed, then a
     // timed one-shot plays fully to monogram (or back). No mid-state resting.
@@ -258,7 +259,8 @@ function initTalsonLogo() {
       const wmHalfH = (layout.hero.size * DATA.wordmark.h) / 1920 / 2;
       const wordmarkTop = layout.hero.ay - wmHalfH;
 
-      if (reduced) {
+      if (reduced || needsInitialDock) {
+        needsInitialDock = false;
         scrollW = wordmarkTop <= stackLine() ? 1 : 0;
         stacked = scrollW === 1;
         tween = null;
@@ -379,6 +381,7 @@ function initTalsonLogo() {
     requestAnimationFrame(frame);
   }
 
+  if (skipIntro) markReady(performance.now());
   requestAnimationFrame(frame);
 }
 

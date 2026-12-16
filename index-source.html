@@ -7,9 +7,10 @@
     <meta name="description"
         content="Software developer from Calgary, AB, Canada trained in full stack, frontend, and UX design.">
     <meta name="keywords"
-        content="Portfolio, Software Developer, Full Stack, Frontend, UX, Web Development, HTML5, CSS3, JavaScript, React, Interaction Design">
+        content="Portfolio, Software Developer, Full Stack, Frontend, UX, Web Development, HTML5, CSS3, JavaScript, React, Interaction Design, Typescript, GLSL Shaders">
     <meta name="author" content="Talson Neufeld">
-    <title>Portfolio</title>
+    <title>Talson - Software Developer</title>
+    <script src="./scripts/project-transitions.js"></script>
     <link rel="icon" type="image/svg+xml" href="/assets/TALSON-01.svg">
     <style>
         @layer reset, theme, defaults, layouts, components, utils;
@@ -73,7 +74,6 @@
         @layer theme {
             :root {
                 --text: #242424;
-                --background: #fffcf5;
                 --primary: #bcad86;
                 --secondary: #151515;
                 --accent: #95d49b;
@@ -90,7 +90,7 @@
                     linear-gradient(to bottom, var(--background), transparent);
                 background-size: 65%;
                 background-color: var(--background);
-                font-family: Helvetica, sans-serif;
+                font-family: var(--font-sans);
                 font-weight: 100;
                 color: var(--text);
                 display: flex;
@@ -131,13 +131,18 @@
                 line-height: 1.2;
             }
 
-            h2, h3, h4, h5, h6, p {
+            h2 {
+                text-align: left;
+                font-weight: 700;
+            }
+
+            h3, h4, h5, h6, p {
                 text-align: left;
                 font-weight: 400;
             }
 
             section {
-                gap: 1rem;
+                /*gap: 1rem;*/
             }
 
             img {
@@ -210,15 +215,7 @@
         }
 
         @layer layouts {
-            #top {
-                display: flex;
-                flex-direction: column;
-                justify-content: flex-start;
-                align-items: flex-end;
-                gap: 1rem;
-                width: 100%;
-                min-height: 0;
-            }
+
 
             header {
                 width: 100%;
@@ -226,10 +223,6 @@
                 pointer-events: none;
             }
 
-            header aside,
-            header .contact-flip-wrap {
-                pointer-events: auto;
-            }
 
             .hero {
                 display: block;
@@ -246,6 +239,7 @@
                 grid-template-columns: 1fr;
                 grid-template-rows: auto;
                 gap: 1.5rem;
+                grid-row-gap: 5rem;
                 grid-template-areas:
                     "card-0"
                     "card-1"
@@ -256,7 +250,7 @@
             .card {
                 background-color: var(--secondary);
                 color: var(--background);
-                padding: 1rem;
+                padding: 2rem;
                 border-radius: .2rem;
                 min-width: 0;
             }
@@ -266,12 +260,7 @@
             }
 
             @media (min-width: 768px) {
-                #top {
-                    flex-direction: row;
-                    justify-content: space-between;
-                    gap: 0;
-                    width: auto;
-                }
+
 
                 .hero {
                     font-size: 2rem;
@@ -280,15 +269,12 @@
 
                 .layout-container {
                     width: 80%;
-                    grid-template-columns: 250px 2rem 1fr 1fr;
-                    grid-template-rows: repeat(3, auto) 2rem auto;
+                    grid-template-columns: minmax(280px, 1fr) minmax(0, 2fr);
                     gap: 1rem;
                     grid-template-areas:
-                        "card-0 . card-1 card-1"
-                        "card-0 . card-1 card-1"
-                        "card-0 . card-3 card-3"
-                        ". . . ."
-                        "card-2 card-2 card-2 card-2";
+                        "card-0 card-1"
+                        "card-3 card-3"
+                        "card-2 card-2";
                 }
             }
         }
@@ -301,7 +287,6 @@
 
             .accent {
                 color: var(--accent);
-                font-family: "Garamond", serif;
                 font-style: italic;
                 font-weight: 900;
                 font-size: larger;
@@ -312,10 +297,6 @@
                 background-position: center;
             }
 
-            button#contact-button {
-                position: sticky;
-                top: 0;
-            }
 
             #name {
                 font-size: 3em;
@@ -327,12 +308,6 @@
                 visibility: visible;
             }
 
-            @media (min-width: 768px) {
-                button#contact-button {
-                    position: sticky;
-                    bottom: 0;
-                }
-            }
         }
 
         @layer utils {
@@ -344,11 +319,10 @@
             .indent {
                 text-indent: 3rem;
             }
+
         }
     </style>
 
-    <script src="min/c.js"></script>
-    <script src="./scripts/views.js" defer></script>
     <link rel="stylesheet" href="./styles/dither-field.css">
     <script type="importmap">
           {
@@ -360,12 +334,11 @@
     <script type="module" src="./scripts/projects.js"></script>
     <script type="module" src="./scripts/skills.js"></script>
     <script type="module" src="./scripts/marquee.js"></script>
+    <script type="module" src="./scripts/contact.js"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link
-        href="https://fonts.googleapis.com/css2?family=Jersey+10&display&family=JetBrains+Mono:ital,wght@0,100..800;1,100..800&family=Playfair+Display:ital,wght@0,400..900;1,400..900&family=Poppins:ital,wght@0,400;0,500;0,600;0,700;0,900;1,200;1,400&display=swap"
-        rel="stylesheet">
     <link rel="stylesheet" href="./styles/global.css">
+    <link rel="stylesheet" href="./styles/contact.css">
     <link rel="stylesheet" href="./styles/fonts.css">
     <link rel="stylesheet" href="./styles/talson-logo.css">
     <script src="./scripts/talson-logo.js" defer></script>
@@ -393,7 +366,12 @@
                         --win-green-light: #95d49b;
                         display: block;
                         width: 100%;
-                        font-family: "Tahoma", "sans-serif";
+                        font-family: var(--font-sans);
+                    }
+
+                    .window, .viewport, .address-input-box {
+                        border-radius: var(--box-radius, 5px);
+                        corner-shape: squircle;
                     }
 
                     /* The Main Frame */
@@ -431,6 +409,7 @@
                         width: 16px;
                         height: 14px;
                         background: var(--win-gray);
+                        color: var(--win-black);
                         border: 1px solid;
                         border-color: var(--win-white) var(--win-dark-gray) var(--win-dark-gray) var(--win-white);
                         font-size: 9px;
@@ -462,6 +441,7 @@
 
                     .address-input-box {
                         flex-grow: 1;
+                        font-family: var(--font-mono);
                         background: white;
                         border: 2px solid;
                         border-color: var(--win-dark-gray) var(--win-white) var(--win-white) var(--win-dark-gray);
@@ -533,8 +513,6 @@
 </head>
 
 <body>
-    <div id="hero_bg" class="dither-field" data-shape="diamond" data-pixel-size="2" data-ink="#95d49b"
-        aria-hidden="true"></div>
     <script type="module" src="./scripts/dither-field.js"></script>
     <script>
         console.log(`talson.dev\nVersion 1.0\nConnecting with people through digital experiences and novel UI 🌐`)
@@ -544,84 +522,8 @@
             <svg id="logoSvg" viewBox="0 0 1920 1920" width="100%" height="100%" aria-hidden="true"></svg>
         </div>
     </button>
-    <header>
-        <div id="top">
-            <aside>
-                <div class="contact-flip-wrap" id="contact-flip-wrap">
-                    <div class="contact-flip-button" id="contact-flip-button" role="button" tabindex="0"
-                        aria-expanded="false" aria-label="Open contact card">
-                        <div class="contact-flip-scene" id="contact-flip-scene">
-                            <div class="contact-flip-tilt" id="contact-flip-tilt">
-                                <div class="contact-card-face contact-card-front">
-                                    <strong data-depth="16">Get in touch</strong>
-                                    <small data-depth="10">Open card</small>
-                                </div>
-                                <div class="contact-card-face contact-card-back">
-                                    <div class="contact-card-glare" id="contact-card-glare" aria-hidden="true"></div>
-                                    <div class="contact-card-content" id="contact-card-content">
-                                        <h3 data-depth="26">Talson Neufeld</h3>
-                                        <p data-depth="18">Front-End Developer</p>
-                                        <span class="contact-card-detail" data-depth="12">Calgary, AB, Canada</span>
-                                        <a data-depth="20" data-obfuscated="bWFpbHRvOmhpQHRhbHNvbi5kZXY="
-                                            class="obfuscated-link">hi@talson.dev</a>
-                                        <a data-depth="14"
-                                            data-obfuscated="aHR0cHM6Ly9jYS5saW5rZWRpbi5jb20vaW4vdGFsc29uLW5ldWZlbGQtYWE5NzkzMjgz"
-                                            target="_blank" rel="noreferrer noopener"
-                                            class="obfuscated-link">LinkedIn</a>
-                                        <a data-depth="10" data-obfuscated="aHR0cHM6Ly9naXRodWIuY29tL3RhbHNvbmRldg=="
-                                            target="_blank" rel="noreferrer noopener" class="obfuscated-link">GitHub</a>
-                                    </div>
-                                    <style>
-                                        .ascii-globe {
-                                            /* Critical for ASCII: ensures characters line up */
-                                            font-family: 'Courier New', Courier, monospace;
-                                            font-size: 7px;
-                                            line-height: 1.2;
-                                            white-space: pre;
-                                            margin: 0;
-                                            /* Presentation */
-                                            color: var(--accent);
-                                            background: transparent;
-                                            padding: 20px 0 0 0;
-                                            display: inline-block;
-                                            opacity: 1;
-                                        }
-                                    </style>
-
-                                    <pre class="ascii-globe">
-                                        _-o#&&*''''?d:>b\_
-                                        _o/"`'' '',, dMF9MMMMMHo_
-                                        .o&#' `"MbHMMMMMMMMMMMHo.
-                                        .o"" ' vodM*$&&HMMMMMMMMMM?.
-                                        ,' $M&ood,~'`(&##MMMMMMH\
-                                        / ,MMMMMMM#b?#bobMMMMHMMML
-                                        & ?MMMMMMMMMMMMMMMMM7MMM$R*Hk
-                                        ?$. :MMMMMMMMMMMMMMMMMMM/HMMM|`*L
-                                        | |MMMMMMMMMMMMMMMMMMMMbMH' T,
-                                        $H#: `*MMMMMMMMMMMMMMMMMMMMb#}' `?
-                                        ]MMH# ""*""""*#MMMMMMMMMMMMM' -
-                                        MMMMMb_ |MMMMMMMMMMMP' :
-                                        HMMMMMMMHo `MMMMMMMMMT .
-                                        ?MMMMMMMMP 9MMMMMMMM} -
-                                        -?MMMMMMM |MMMMMMMMM?,d- '
-                                        :|MMMMMM- `MMMMMMMT .M|. :
-                                        .9MMM[ &MMMMM*' `' .
-                                        :9MMk `MMM#" -
-                                        &M} ` .-
-                                        `&. .
-                                        `~, . ./
-                                        . _ .-
-                                        '`--._,dd###pp=""'
-                                    </pre>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </aside>
-        </div>
-    </header>
-    <main class="poppins-regular">
+    <div class="hero-prelude" aria-hidden="true"></div>
+    <main class="geist-regular">
         <div>
             <section id="hero">
                 <section class="hero">
@@ -629,17 +531,30 @@
                     <div class="hero-logo-slot">
                         <h1 id="hero-h1" class="sr-only">TALSON</h1>
                     </div>
-                    <h2 id="hero-h2" class="poppins-medium centered">Software Developer</h2>
-                    <p id="hero-p1" class="poppins-regular">
-                        Trained in full stack development, frontend engineering, and UX design, I build polished
-                        digital products end to end. From interactions and visual design on the frontend to interfaces,
-                        APIs, and systems on the backend.
+                    <h2 id="hero-h2" class="geist-medium centered">Fullstack Developer</h2>
+                    <p id="hero-p1" class="geist-regular">
+                        I build polished digital products end to end. Interactions, visual design, data sanitization on the frontend. Interfaces, APIs, and security on the backend.
                     </p>
+                    <div class="contact-cta-slot">
+                        <a class="contact-cta" id="contact-cta" href="mailto:hi@talson.dev">
+                            <span id="contact-dither" class="dither-field" data-shape="diamond" data-pixel-size="1" aria-hidden="true" hidden></span>
+                            <span class="contact-cta__full">Share your idea with me.</span>
+                            <span class="contact-cta__compact">Get in Contact</span>
+                        </a>
+<div class="contact-banner" id="contact-banner" hidden>
+                        <a class="contact-banner__link contact-banner__link--email" href="mailto:hi@talson.dev">hi@talson.dev</a>
+                        <a class="contact-banner__link contact-banner__link--linkedin" href="https://ca.linkedin.com/in/talson-neufeld-aa9793283" target="_blank" rel="noreferrer noopener">LinkedIn</a>
+                        <a class="contact-banner__link contact-banner__link--github" href="https://github.com/talsondev" target="_blank" rel="noreferrer noopener">GitHub</a>
+                        <a class="contact-banner__link contact-banner__link--bluesky" href="https://bsky.app/profile/talsondev" target="_blank" rel="noreferrer noopener">BlueSky</a>
+                        <button class="contact-banner__close" type="button" aria-label="Close contact links">×</button>
+                    </div>
+                    </div>
                 </section>
             </section>
         </div>
         <div class="layout-container">
-            <section id="about" class="card" style="grid-area: card-0">
+            <section id="about" class="card card--dither" style="grid-area: card-0">
+                <div id="about-dither" class="dither-field" data-shape="diamond" data-pixel-size="1" aria-hidden="true"></div>
                 <div style="display:flex; flex-flow:column; gap:8px;">
                     <picture class="blur-load" style="
                             width: 150px;
@@ -651,34 +566,17 @@
                     </picture>
                     <h2>Talson Neufeld</h2>
                     <h3>Software Developer</h3>
-                    <p>EN | ES | FR</p>
-                    <p>📍 Calgary, AB 🇨🇦</p>
-                    <p>Hobby: Reading The Pragmatic Programmer</p>
-                    <p>Learning: Swift, SwiftUI</p>
-                    <a href="docs/resume.pdf" download>Download CV</a>
-                    <a href="https://github.com/talsondev" id="github-link">
-                        GitHub
-                        <svg role="img" class="icon" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-                            <title>GitHub</title>
-                            <path
-                                d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12" />
-                        </svg>
-                    </a>
-                    <a href="https://ca.linkedin.com/in/talson-neufeld-aa9793283" id="linkedin-link">
-                        LinkedIn
-                        <svg role="img" class="icon" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg">
-                            <path
-                                d="M0 1.146C0 .513.526 0 1.175 0h13.65C15.474 0 16 .513 16 1.146v13.708c0 .633-.526 1.146-1.175 1.146H1.175C.526 16 0 15.487 0 14.854zm4.943 12.248V6.169H2.542v7.225zm-1.2-8.212c.837 0 1.358-.554 1.358-1.248-.015-.709-.52-1.248-1.342-1.248S2.4 3.226 2.4 3.934c0 .694.521 1.248 1.327 1.248zm4.908 8.212V9.359c0-.216.016-.432.08-.586.173-.431.568-.878 1.232-.878.869 0 1.216.662 1.216 1.634v3.865h2.401V9.25c0-2.22-1.184-3.252-2.764-3.252-1.274 0-1.845.7-2.165 1.193v.025h-.016l.016-.025V6.169h-2.4c.03.678 0 7.225 0 7.225z" />
-                        </svg>
-                    </a>
-                    <a href="https://bsky.app/profile/talsondev" id="bluesky-link">
-                        BlueSky
-                        <svg role="img" class="icon" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-                            <title>Bluesky</title>
-                            <path
-                                d="M12 10.8c-1.087-2.114-4.046-6.053-6.798-7.995C2.566.944 1.561 1.266.902 1.565.139 1.908 0 3.08 0 3.768c0 .69.378 5.65.624 6.479.815 2.736 3.713 3.66 6.383 3.364.136-.02.275-.039.415-.056-.138.022-.276.04-.415.056-3.912.58-7.387 2.005-2.83 7.078 5.013 5.19 6.87-1.113 7.823-4.308.953 3.195 2.05 9.271 7.733 4.308 4.267-4.308 1.172-6.498-2.74-7.078a8.741 8.741 0 0 1-.415-.056c.14.017.279.036.415.056 2.67.297 5.568-.628 6.383-3.364.246-.828.624-5.79.624-6.478 0-.69-.139-1.861-.902-2.206-.659-.298-1.664-.62-4.3 1.24C16.046 4.748 13.087 8.687 12 10.8Z" />
-                        </svg>
-                    </a>
+                    <div style="display: flex; flex-flow: row; gap: 10%; align-items: center;">🇨🇦 | 🇲🇽 | 🇫🇷</div>
+                    <p>📍 Calgary, AB</p>
+                    <p>I love doing things that connect me to the people around me. <br>
+                        Things I am currently doing:
+                    <ul>
+                        <li>Baking 🥐</li>
+                        <li>Making artisianal salsa 🌶️</li>
+                        <li>Working on my green thumb 🌱</li>
+                        <li>Getting into Riftbound 🃏</li>
+                    </ul>
+                    </p>
                 </div>
             </section>
             <section id="skills" class="card" style="grid-area: card-1" data-skills>
@@ -716,17 +614,7 @@
                 </div>
             </section>
 
-            <div id="projects" style="grid-area: card-2">
-                <win98-browser title="Talson's Projects" url="http://talson.dev/#projects">
-                    <section id="projects" style="padding: 6px; border-radius: 0;">
-                        <h2 class="geist-pixel-accent">Projects</h2>
-                        <div id="projects-mount"></div>
-                    </section>
-                </win98-browser>
-
-            </div>
-
-            <section id="tech-stack" class="card" style="grid-area: card-3">
+            <section id="tech-stack" style="grid-area: card-3">
                 <h2 class="geist-pixel-accent">My Tech Stack</h2>
                 <div class="tech-stack-marquee" data-tech-stack-marquee aria-label="Scrolling technology icons">
                     <div class="tech-stack-track" data-tech-stack-track>
@@ -773,8 +661,22 @@
                     </div>
                 </div>
             </section>
+
+            <div id="projects" style="grid-area: card-2">
+                <win98-browser title="Talson's Projects" url="http://talson.dev/#projects">
+                    <section style="padding: 6px;">
+                        <div class="projects-heading">
+                            <h2 class="geist-pixel-accent">Projects</h2>
+                            <div id="project-filters" role="group" aria-label="Filter projects by type" hidden></div>
+                        </div>
+                        <div id="projects-mount"></div>
+                    </section>
+                </win98-browser>
+
+            </div>
         </div>
     </main>
+</dialog>
     <footer style="
                 background-color: var(--secondary);
                 color: var(--background);
@@ -784,7 +686,7 @@
                 left: 0;
             ">
         <p style="text-align: center; color:var(--accent);">
-            <span style="font-weight: 800">© talson</span><span class="accent playfair-small-italic">.dev</span> — All
+            <span style="font-weight: 800">© talson</span><span class="accent geist-light-italic">.dev</span> — All
             rights reserved
         </p>
     </footer>

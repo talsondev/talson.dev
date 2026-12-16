@@ -1,11 +1,13 @@
 {
   "projectType": "website",
+  "websiteLayout": "landingpage",
   "slug": "kevduit",
   "title": "Kevduit.com",
   "company": "DUIT Media Inc.",
   "status": "Live",
   "liveUrl": "https://kevduit.com/",
-  "tagline": "A \"Small\" Update",
+  "callToAction": "Explore Kevduit.com",
+  "tagline": "A faster way to find Minerva and keep up with her rotating inventory.",
   "problem": "Creator Kevin “Kevduit” needed a better “Where is Minerva?” experience and more control over ads, content, and design than WordPress was giving him — without turning weekly inventory updates into manual busywork.",
   "solution": "I migrated the site to Astro with content collections and frontmatter-driven weeks/items, then automated rebuilds with Netlify scheduled functions so Minerva’s inventory stays current. Tailwind handles the UI; Sanity is in progress for a longer-term blog workflow.",
   "stack": [

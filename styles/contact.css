@@ -1,0 +1,349 @@
+/* Preserve the space the old header reserved above the wordmark. */
+.hero-prelude {
+    block-size: 2rem;
+    flex: none;
+}
+
+.contact-cta-slot,
+.contact-cta {
+    min-block-size: 58.08px;
+}
+
+.contact-cta-slot {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    margin-block-start: 1rem;
+}
+
+.contact-cta {
+    position: relative;
+    isolation: isolate;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.66rem 0.99rem;
+    border: 1px solid transparent;
+    border-radius: var(--box-radius);
+    corner-shape: squircle;
+    background: var(--background);
+    color: var(--text);
+    font: 600 1.2rem/1.3 var(--font-sans);
+    text-decoration: none;
+}
+
+.contact-cta:not(.is-framed, .is-docked) .contact-cta__full {
+    text-decoration: underline;
+    text-decoration-thickness: 0.16em;
+    text-underline-offset: 0.28em;
+}
+
+.contact-cta__compact {
+    display: none;
+}
+
+/* The explicit display above would defeat the hidden attribute. */
+.contact-cta[hidden] {
+    display: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .contact-cta.is-framing:not(.is-docked)::after {
+        content: "";
+        position: absolute;
+        inset: -1px;
+        pointer-events: none;
+        border: 2px solid var(--secondary);
+        border-radius: inherit;
+        corner-shape: inherit;
+        opacity: var(--contact-frame-opacity, 0);
+        filter: blur(var(--contact-frame-blur, 8px));
+    }
+
+    .contact-cta.is-pulsing:not(.is-docked) {
+        animation: contact-frame-pop 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+}
+
+@keyframes contact-frame-pop {
+    0% { scale: 1; }
+    45% { scale: 1.055; }
+    100% { scale: 1; }
+}
+
+.contact-cta:is(.is-framed, .is-docked) {
+    background: var(--secondary);
+    color: var(--background);
+    border-color: color-mix(in srgb, var(--background) 30%, var(--secondary));
+    text-decoration: none;
+}
+
+.contact-cta > .dither-field {
+    opacity: var(--contact-dither-opacity, 0);
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .contact-cta :is(.contact-cta__full, .contact-cta__compact) {
+        transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+}
+
+@media (hover: hover) {
+    .contact-cta:hover :is(.contact-cta__full, .contact-cta__compact) {
+        transform: skewX(-12deg);
+    }
+
+    .contact-cta:not(.is-framed, .is-docked):hover {
+        color: var(--accent);
+    }
+
+    .contact-cta:not(.is-framed, .is-docked):hover .contact-cta__full {
+        text-decoration-thickness: 2px;
+    }
+
+    .contact-cta:is(.is-framed, .is-docked):hover {
+        background: var(--accent);
+        color: var(--secondary);
+        border-color: var(--accent);
+    }
+
+    .contact-cta:hover > .dither-field {
+        display: none;
+    }
+}
+
+.contact-cta.is-docked {
+    position: fixed;
+    z-index: 70;
+    inset-inline-start: 50%;
+    inset-block-end: calc(10vh + 0.75rem + env(safe-area-inset-bottom, 0px));
+    translate: -50% 0;
+    box-shadow: 0 4px 16px rgb(0 0 0 / 20%);
+}
+
+
+.contact-cta[aria-expanded="true"] {
+    visibility: hidden;
+}
+
+@media (min-width: 768px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    .contact-cta.is-docked {
+        translate: -50% var(--contact-scroll-weight, 0px);
+    }
+}
+
+/* One timing system for the whole button: text and background always fade
+   together, in every state change (hover, frame, dock). Symmetric ease-in-out
+   at a short duration, so a dark state never lingers mid-fade. Declared on
+   :hover too, so it outranks the site-wide a:hover transition. */
+@media (prefers-reduced-motion: no-preference) {
+    .contact-cta,
+    .contact-cta:hover {
+        transition:
+            background-color 200ms ease-in-out,
+            color 200ms ease-in-out,
+            border-color 200ms ease-in-out,
+            translate 200ms cubic-bezier(0.2, 0.75, 0.35, 1);
+    }
+}
+
+@media (max-width: 767px) {
+    .contact-banner.is-floating {
+        inset-block-end: calc(58.08px + 0.66rem + env(safe-area-inset-bottom, 0px));
+    }
+
+    .contact-cta.is-docked {
+        inset-block-end: 0;
+        padding-block-end: calc(0.66rem + env(safe-area-inset-bottom, 0px));
+        border-end-start-radius: 0;
+        border-end-end-radius: 0;
+        border-block-end: 0;
+        font-size: 0.984rem;
+    }
+
+    .contact-cta.is-docked .contact-cta__full {
+        display: none;
+    }
+
+    .contact-cta.is-docked .contact-cta__compact {
+        display: inline;
+    }
+}
+
+html.contact-transition .contact-cta {
+    view-transition-name: contact-cta;
+}
+
+html.contact-transition::view-transition-old(root) {
+    display: none;
+}
+
+html.contact-transition::view-transition-new(root) {
+    animation: none;
+}
+
+::view-transition-group(contact-cta) {
+    animation-duration: 540ms;
+    animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Inline banner: a full-width dock of links below the button, sitting on the
+   page background. Hovering a link floods the whole box with that brand's color. */
+.contact-banner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem 1.4rem;
+    min-block-size: 58.08px;
+    margin-block-start: 0.75rem;
+    padding: 0.66rem 0.99rem;
+    border-radius: var(--box-radius);
+    corner-shape: squircle;
+    background: var(--background);
+    color: var(--text);
+    font: 600 1.2rem/1.3 var(--font-sans);
+}
+
+/* The explicit display above would defeat the hidden attribute. */
+.contact-banner[hidden] {
+    display: none;
+}
+
+.contact-banner.is-floating {
+    position: fixed;
+    z-index: 70;
+    left: 50%;
+    inset-block-end: calc(10vh + 58.08px + 1.2rem + env(safe-area-inset-bottom, 0px));
+    /* Content-sized, same as the inline banner (the slot centers it). */
+    width: max-content;
+    max-width: calc(100vw - 1.5rem);
+    translate: -50% 0;
+    margin-block-start: 0;
+}
+
+.contact-banner__link {
+    display: inline-flex;
+    align-items: center;
+    /* Neutralize the site-wide link chrome (beige box, padding, radius) so the
+       dock stays plain text. */
+    padding: 4px 16px;
+    background: transparent;
+    border-radius: 0;
+    color: inherit;
+    text-decoration: underline;
+    text-decoration-thickness: 0.16em;
+    text-underline-offset: 0.28em;
+}
+
+.contact-banner__link:hover {
+    padding: 4px 16px;
+    background: transparent;
+}
+
+/* Brand cursors for the social links; the hovered link's own text drops out
+   so the cursor mark reads alone on the brand flood. */
+.contact-banner__link--github {
+    cursor: url("../assets/github.svg") 16 16, pointer;
+}
+
+.contact-banner__link--linkedin {
+    cursor: url("../assets/linkedin.svg") 16 16, pointer;
+}
+
+.contact-banner__link--bluesky {
+    cursor: url("../assets/bluesky.svg") 16 16, pointer;
+}
+
+.contact-banner__close {
+    display: grid;
+    place-content: center;
+    inline-size: 44px;
+    block-size: 44px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    /* Full-strength black on the page background, white on a brand flood. */
+    color: inherit;
+    font: 1.2rem/1 var(--font-sans);
+    cursor: pointer;
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .contact-banner {
+        transition: background-color 200ms ease, color 200ms ease;
+    }
+
+    .contact-banner__link {
+        transition: color 180ms ease, text-decoration-color 180ms ease;
+    }
+
+    /* Hovering a link floods the whole dock with its brand color; the other
+       links vanish into the flood, leaving the hovered link as the focus. */
+    .contact-banner:has(.contact-banner__link--github:hover) {
+        background: #08872b;
+        color: var(--background);
+    }
+
+    .contact-banner:has(.contact-banner__link--linkedin:hover) {
+        background: #0077b5;
+        color: var(--background);
+    }
+
+    .contact-banner:has(.contact-banner__link--bluesky:hover) {
+        background: #00a1ff;
+        color: var(--background);
+    }
+
+    .contact-banner:has(.contact-banner__link--email:hover) {
+        background: var(--accent);
+        color: var(--secondary);
+    }
+
+    .contact-banner:has(.contact-banner__link:hover) .contact-banner__link:not(:hover) {
+        color: transparent;
+    }
+
+    .contact-banner__link:hover {
+        color: transparent;
+        text-decoration-thickness: 2px;
+    }
+
+    /* Email has no custom cursor to mark its spot, so its text stays put. */
+    .contact-banner__link--email:hover {
+        color: inherit;
+    }
+
+    .contact-banner__close:hover {
+        scale: 1.12;
+    }
+}
+
+.contact-banner :focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .contact-banner:not([hidden]) {
+        animation: contact-banner-in 240ms cubic-bezier(0.16, 1, 0.3, 1) both;
+        backface-visibility: hidden;
+    }
+}
+
+@keyframes contact-banner-in {
+    from {
+        transform: perspective(1100px) rotateX(88deg) scale(0.92);
+        opacity: 0.24;
+    }
+    to {
+        transform: none;
+        opacity: 1;
+    }
+}
+
+.contact-cta:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 3px;
+}

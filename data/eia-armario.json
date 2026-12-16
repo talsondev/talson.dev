@@ -5,6 +5,13 @@
   "company": "European Innovation Academy",
   "role": "CTO",
   "duration": "15 Days",
+  "summary": "Armario is a shopping prototype that gives people a quick way to compare brands’ sustainability at the point of purchase.",
+  "caseStudy": {
+    "headline": "Make sustainability easier to compare while shopping",
+    "overview": "The team explored how to give shoppers a useful signal about brand sustainability without asking them to read a full report. We prototyped a compact indicator and refined how it appeared in the shopping flow.",
+    "industry": "Sustainable shopping",
+    "tools": ["Figma"]
+  },
   "challenge": "At European Innovation Academy (a 3-week startup intensive), our team tackled a simple question: how can shoppers tell which brands are actually sustainable — without reading a 40-page report at checkout?",
   "methods": [
     "Iterative Design",

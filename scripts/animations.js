@@ -1,4 +1,4 @@
-import { animate, inView } from "https://cdn.jsdelivr.net/npm/motion@latest/+esm"
+import { animate } from "https://cdn.jsdelivr.net/npm/motion@latest/+esm"
 
 // Hero title is the TALSON logo morph (scripts/talson-logo.js).
 // This file only handles section entrance animations.
@@ -12,30 +12,79 @@ function initializeAnimations() {
     document.getElementById("about"),
     document.getElementById("skills"),
     document.getElementById("tech-stack"),
-    document.getElementById("projects")
   ];
+
+  let scrolled = window.scrollY > 0;
+  const pending = new Map();
+  const observer = new IntersectionObserver((entries) => {
+    for (const entry of entries) pending.set(entry.target, entry.isIntersecting);
+    flush();
+  }, { rootMargin: "0px 0px -25% 0px" });
+
+  function flush() {
+    if (!scrolled) return;
+    for (const [el, visible] of pending) {
+      if (!visible) continue;
+      pending.delete(el);
+      observer.unobserve(el);
+      console.log('[Motion Animations] Element animation triggered:', el.id);
+      animate(el, { opacity: [0, 1], y: [50, 0] }, { duration: 0.5, delay: 0.15 });
+    }
+  }
 
   elements.forEach((el) => {
     if (!el) return;
-
     el.style.willChange = "opacity, transform";
     el.style.opacity = "0";
-
-    inView(el, () => {
-      console.log('[Motion Animations] Element animation triggered:', el.id);
-      animate(
-        el,
-        { opacity: [0, 1], y: [50, 0] },
-        { duration: 0.5, delay: 0.15 }
-      );
-    }, { once: true });
+    pending.set(el, false);
+    observer.observe(el);
   });
+
+  function onScroll() {
+    if (!scrolled) scrolled = true;
+    flush();
+  }
+  document.addEventListener("scroll", onScroll, { passive: true, capture: true });
+}
+
+/* Scroll-linked parallax: the Projects block lags behind the scroll to feel
+   like it is floating over the page. */
+function initializeParallax() {
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+  const layers = [];
+  const projects = document.getElementById("projects");
+  if (projects) {
+    layers.push({ el: projects, depth: 96 });
+    projects.style.willChange = "transform";
+  }
+  if (!layers.length) return;
+
+  let frame = null;
+  function update() {
+    frame = null;
+    const viewport = window.innerHeight;
+    for (const { el, depth } of layers) {
+      const rect = el.getBoundingClientRect();
+      const span = viewport / 2 + rect.height / 2;
+      const progress = Math.max(-1, Math.min(1, (rect.top + rect.height / 2 - viewport / 2) / span));
+      el.style.transform = `translate3d(0, ${(progress * depth).toFixed(2)}px, 0)`;
+    }
+  }
+  function queue() {
+    if (frame === null) frame = requestAnimationFrame(update);
+  }
+
+  window.addEventListener("scroll", queue, { passive: true });
+  window.addEventListener("resize", queue);
+  queue();
 }
 
 function startWhenReady() {
   const boot = () => {
     console.log('[Motion Animations] Starting section animations');
     initializeAnimations();
+    initializeParallax();
   };
 
   if (document.body.classList.contains("logo-ready")) {

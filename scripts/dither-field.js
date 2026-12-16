@@ -1,5 +1,3 @@
-import * as THREE from 'three';
-
 const vertexShader = `
 void main() {
   gl_Position = vec4(position, 1.0);
@@ -7,23 +5,16 @@ void main() {
 `;
 
 const fragmentShader = `
-precision lowp float;
+precision highp float;
 
 uniform vec3  uColor;
 uniform vec2  uResolution;
-uniform vec4  uMouse;
+uniform float uWaveHeight;
 uniform float uTime;
 uniform float uPixelSize;
 
 uniform int   uShapeType;
 const int SHAPE_DIAMOND  = 0;
-
-const int   MAX_WAKE = 24;
-
-uniform vec2  uWakePos      [MAX_WAKE];
-uniform vec2  uWakeVel      [MAX_WAKE];
-uniform float uWakeTimes    [MAX_WAKE];
-uniform float uWakeStrengths[MAX_WAKE];
 
 out vec4 fragColor;
 
@@ -35,10 +26,9 @@ float Bayer2(vec2 a) {
 #define Bayer4(a) (Bayer2(.5*(a))*0.25 + Bayer2(a))
 #define Bayer8(a) (Bayer4(.5*(a))*0.25 + Bayer2(a))
 
-#define FBM_OCTAVES     6
 #define FBM_LACUNARITY  1.5
-#define FBM_GAIN        0.65
-#define FBM_SCALE       8.0
+#define FBM_GAIN        0.7
+#define FBM_SCALE       3.0
 
 float hash11(float n) { return fract(sin(n)*43758.5453); }
 
@@ -95,79 +85,15 @@ void main() {
     float pixelSize = uPixelSize;
     vec2 fragCoord = gl_FragCoord.xy - uResolution * .5;
 
-    float aspectRatio = uResolution.x / uResolution.y;
-
     vec2 pixelId = floor(fragCoord / pixelSize);
-    vec2 pixelUV = fract(fragCoord / pixelSize);
 
     float cellPixelSize =  2. * pixelSize;
     vec2 cellId = floor(fragCoord / cellPixelSize);
 
     vec2 cellCoord = cellId * cellPixelSize;
-    vec2 uv = cellCoord / uResolution * vec2(aspectRatio, 1.0);
+    vec2 uv = cellCoord / uWaveHeight;
 
-    vec2 mouseUv = (((uMouse.xy - uResolution * .5 - cellPixelSize * .5) / uResolution)) * vec2(aspectRatio, 1.0);
-    vec2 warpedUv = uv;
-    float wakeField = 0.0;
-    float turbulence = 0.0;
-
-    const float wakeLength      = 5.5;
-    const float wakeWidth       = 0.035;
-    const float wakeSideSpread  = 0.12;
-    const float wakeAgeDecay    = 2.2;
-    const float vortexFrequency = 46.0;
-    const float vortexSpin      = 7.5;
-    const float warpStrength    = 0.06;
-
-    for (int i = 0; i < MAX_WAKE; ++i) {
-        vec2 pos = uWakePos[i];
-        vec2 vel = uWakeVel[i];
-        if (pos.x < 0.0 || length(vel) < 0.001) continue;
-
-        vec2 cuv = (((pos - uResolution * .5 - cellPixelSize * .5) / uResolution)) * vec2(aspectRatio, 1.0);
-        vec2 dir = normalize(vec2(vel.x * aspectRatio, vel.y));
-        vec2 side = vec2(-dir.y, dir.x);
-
-        float age = max(uTime - uWakeTimes[i], 0.0);
-        vec2 q = uv - cuv;
-        float behind = dot(q, -dir);
-        float across = dot(q, side);
-
-        float trailDistance = max(behind, 0.0);
-        float activeMask = smoothstep(0.0, 0.02, behind);
-        float width = wakeWidth + trailDistance * wakeSideSpread;
-        float lateral = exp(-(across * across) / max(width * width, 0.0001));
-        float tail = exp(-trailDistance * wakeLength);
-        float temporal = exp(-age * wakeAgeDecay);
-        float wake = activeMask * lateral * tail * temporal * uWakeStrengths[i];
-
-        float vortex = sin(behind * vortexFrequency - age * vortexSpin);
-        float shear = -across / max(width, 0.001);
-
-        warpedUv += side * vortex * wake * warpStrength;
-        warpedUv += side * shear * wake * 0.015;
-        warpedUv -= dir * wake * 0.025;
-
-        wakeField += wake;
-        turbulence += abs(vortex) * wake;
-    }
-
-    vec2 cursorVel = vec2(uMouse.z * aspectRatio, uMouse.w);
-    vec2 cursorDir = normalize(cursorVel + vec2(0.0001));
-    vec2 cursorSide = vec2(-cursorDir.y, cursorDir.x);
-    float cursorSpeed = clamp(length(uMouse.zw) / 1800.0, 0.0, 1.0);
-    float cursorDist = distance(uv, mouseUv);
-    float cursorWake = exp(-cursorDist * 26.0) * cursorSpeed;
-    warpedUv += cursorSide * sin(dot(uv - mouseUv, cursorSide) * 120.0 + uTime * 8.0) * cursorWake * 0.012;
-
-    float feed = fbm2(warpedUv, uTime * 0.05 + turbulence * 0.08);
-    feed = feed * 1.0 - 0.35;  // Increase amplitude for more visible pattern
-
-    float wakeMask = clamp(wakeField * 0.7 + cursorWake * 0.25, 0.0, 1.0);
-    float wakeRim = smoothstep(0.03, 0.18, wakeMask) * (1.0 - smoothstep(0.32, 0.75, wakeMask));
-    feed += wakeRim * 0.35;
-    feed = mix(feed, -0.85, smoothstep(0.16, 0.9, wakeMask));
-
+    float feed = fbm2(uv, uTime * 0.15) - 0.35;
     float bayer = Bayer8(fragCoord / uPixelSize) - 0.5;
     float bw    = step(0.5, feed + bayer);
 
@@ -177,7 +103,6 @@ void main() {
     if (uShapeType == SHAPE_DIAMOND) {
         // Create diamond patterns instead of individual diamonds
         // by scaling up the pixel grid to form diamond formations
-        vec2 diamondGridId = floor(pixelId / 2.0);
         vec2 diamondGridUV = fract(pixelId / 2.0);
         
         // Create diamond-shaped cluster pattern
@@ -192,231 +117,218 @@ void main() {
 }
 `;
 
-const SHAPE_MAP = {
-  diamond: 0,
-};
+async function createField(bg, onContextChange, waveReference) {
+  const compact = matchMedia('(pointer: coarse)').matches;
+  const pixelBudget = compact ? 90_000 : 240_000;
+  const canvas = document.createElement('canvas');
+  const context = canvas.getContext('webgl2', {
+    alpha: true, premultipliedAlpha: false, antialias: false, depth: false, stencil: false,
+  });
+  if (!context) return null;
 
-const bg = document.getElementById('hero_bg');
+  const THREE = await import('three');
+  const renderer = new THREE.WebGLRenderer({ canvas, context });
+  renderer.setPixelRatio(1);
+  renderer.setClearAlpha(0);
 
-if (!bg) {
-  throw new Error('Missing #hero_bg element.');
-}
+  // The shader writes directly to the display buffer, so use the CSS color in sRGB.
+  const ink = new THREE.Color(getComputedStyle(bg).color).convertLinearToSRGB();
+  const uniforms = {
+    uResolution: { value: new THREE.Vector2() },
+    uWaveHeight: { value: 1 },
+    uTime: { value: 0 },
+    uColor: { value: ink },
+    uShapeType: { value: bg.dataset.shape === 'diamond' ? 0 : 1 },
+    uPixelSize: { value: Number.parseFloat(bg.dataset.pixelSize) || 4 },
+  };
+  const scene = new THREE.Scene();
+  const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+  const material = new THREE.ShaderMaterial({
+    vertexShader,
+    fragmentShader,
+    uniforms,
+    defines: { FBM_OCTAVES: compact ? 3 : 6 },
+    glslVersion: THREE.GLSL3,
+    depthTest: false,
+    depthWrite: false,
+  });
+  scene.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), material));
+  bg.appendChild(canvas);
+  canvas.addEventListener('webglcontextlost', () => {
+    bg.classList.remove('is-live');
+    onContextChange();
+  });
+  canvas.addEventListener('webglcontextrestored', onContextChange);
 
-const shapeAttr = bg.dataset.shape ?? 'square';
-const pixelSizeAttr = bg.dataset.pixelSize ?? '4';
-const inkAttr = bg.dataset.ink ?? '#ffffff';
+  function resize() {
+    const width = bg.clientWidth;
+    const height = bg.clientHeight;
+    if (!width || !height) return false;
+    const scale = Math.max(compact ? 3 : 2, Math.ceil(Math.sqrt(width * height / pixelBudget)));
+    const bufferWidth = Math.max(1, Math.floor(width / scale));
+    const bufferHeight = Math.max(1, Math.floor(height / scale));
+    // Translate the reference field's CSS height into this canvas's buffer pixels.
+    const referenceHeight = waveReference?.clientHeight || height;
+    uniforms.uWaveHeight.value = bufferHeight * (referenceHeight / height);
+    if (uniforms.uResolution.value.x !== bufferWidth || uniforms.uResolution.value.y !== bufferHeight) {
+      renderer.setSize(bufferWidth, bufferHeight, false);
+      uniforms.uResolution.value.set(bufferWidth, bufferHeight);
+    }
+    return true;
+  }
 
-const canvas = document.createElement('canvas');
-const gl = canvas.getContext('webgl2');
-
-if (!gl) {
-  bg.innerHTML = '<p class="webgl-error">WebGL 2 is not available in this browser.</p>';
-  throw new Error('WebGL 2 is not available.');
-}
-
-const renderer = new THREE.WebGLRenderer({ canvas, context: gl, antialias: false });
-// The dither pattern is chunky and upscaled with integer multiples, so device
-// pixel ratio would only break the 1:1 buffer mapping and distort cell shapes.
-renderer.setPixelRatio(1);
-bg.appendChild(canvas);
-
-const MAX_WAKE = 24;
-const uniforms = {
-  uResolution: { value: new THREE.Vector2() },
-  uTime: { value: 0 },
-  uColor: { value: new THREE.Color(inkAttr) },
-  uMouse: { value: new THREE.Vector4(-1, -1, 0, 0) },
-  uWakePos: { value: Array.from({ length: MAX_WAKE }, () => new THREE.Vector2(-1, -1)) },
-  uWakeVel: { value: Array.from({ length: MAX_WAKE }, () => new THREE.Vector2(0, 0)) },
-  uWakeTimes: { value: new Float32Array(MAX_WAKE) },
-  uWakeStrengths: { value: new Float32Array(MAX_WAKE) },
-  uShapeType: { value: SHAPE_MAP[shapeAttr] ?? 0 },
-  uPixelSize: { value: Number.parseFloat(pixelSizeAttr) || 4 },
-};
-
-const scene = new THREE.Scene();
-const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
-const material = new THREE.ShaderMaterial({
-  vertexShader,
-  fragmentShader,
-  uniforms,
-  glslVersion: THREE.GLSL3,
-  transparent: true,
-});
-
-scene.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), material));
-
-function resize() {
-  const displayWidth = bg.clientWidth || window.innerWidth;
-  const displayHeight = bg.clientHeight || window.innerHeight;
-
-  // Integer downscale factor: buffer is an exact 1/2 (or 1/3) of the display
-  // size so the pixelated upscale is uniform — no blur, no stretch.
-  const factor = displayWidth > 2560 || displayHeight > 1440 ? 3 : 2;
-  const renderWidth = Math.max(1, Math.floor(displayWidth / factor));
-  const renderHeight = Math.max(1, Math.floor(displayHeight / factor));
-
-  renderer.setSize(renderWidth, renderHeight, false);
-  uniforms.uResolution.value.set(canvas.width, canvas.height);
-}
-
-window.addEventListener('resize', resize);
-
-// The element is absolutely positioned against the body, so its height changes
-// when async content (projects, fonts) grows the page. Re-fit the buffer then,
-// otherwise the canvas gets vertically stretched.
-const resizeObserver = new ResizeObserver(resize);
-resizeObserver.observe(bg);
-resize();
-
-let wakeIndex = 0;
-let lastPointer = null;
-let lastEmitTime = -Infinity;
-
-function getCanvasPointer(event) {
-  const rect = canvas.getBoundingClientRect();
   return {
-    x: (event.clientX - rect.left) * (canvas.width / rect.width),
-    y: (rect.height - (event.clientY - rect.top)) * (canvas.height / rect.height),
+    canvas,
+    context,
+    resize,
+    render(time) {
+      uniforms.uTime.value = time;
+      renderer.render(scene, camera);
+      if (!context.isContextLost()) bg.classList.add('is-live');
+    },
   };
 }
 
-function emitWake(x, y, vx, vy, strength) {
-  uniforms.uWakePos.value[wakeIndex].set(x, y);
-  uniforms.uWakeVel.value[wakeIndex].set(vx, vy);
-  uniforms.uWakeTimes.value[wakeIndex] = uniforms.uTime.value;
-  uniforms.uWakeStrengths.value[wakeIndex] = strength;
-  wakeIndex = (wakeIndex + 1) % MAX_WAKE;
-}
+function mountDither(bg, { stats = null, waveReference = null } = {}) {
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  let inView = !('IntersectionObserver' in window);
+  let field;
+  let initializing = false;
+  let needsResize = true;
+  let frameId = null;
+  let lastDraw = null;
+  let time = 0;
 
-document.addEventListener('pointermove', (event) => {
-  const rect = canvas.getBoundingClientRect();
-
-  // Only track if pointer is over the canvas area
-  if (
-    event.clientX < rect.left ||
-    event.clientX > rect.right ||
-    event.clientY < rect.top ||
-    event.clientY > rect.bottom
-  ) {
-    return;
+  function frame(now) {
+    frameId = requestAnimationFrame(frame);
+    if (needsResize) {
+      if (!field.resize()) return;
+      needsResize = false;
+    }
+    if (lastDraw !== null) time += (now - lastDraw) / 1000;
+    lastDraw = now;
+    const measure = stats && !stats.hidden;
+    const start = measure ? performance.now() : 0;
+    field.render(time);
+    if (measure) stats.record(now, performance.now() - start, field.canvas);
   }
 
-  const pointer = {
-    x: (event.clientX - rect.left) * (canvas.width / rect.width),
-    y: (rect.height - (event.clientY - rect.top)) * (canvas.height / rect.height),
-  };
-
-  const now = uniforms.uTime.value;
-
-  if (lastPointer) {
-    const dx = pointer.x - lastPointer.x;
-    const dy = pointer.y - lastPointer.y;
-    const distance = Math.hypot(dx, dy);
-    const dt = Math.max(now - lastPointer.time, 1 / 60);
-    const vx = dx / dt;
-    const vy = dy / dt;
-    const speed = distance / dt;
-
-    uniforms.uMouse.value.set(pointer.x, pointer.y, vx, vy);
-
-    if (distance > 1 && now - lastEmitTime > 0.005) {
-      emitWake(pointer.x, pointer.y, vx, vy, THREE.MathUtils.clamp(speed / 5000, 0.04, 0.3));
-      lastEmitTime = now;
+  function sync() {
+    const intro = document.documentElement.classList.contains('logo-intro');
+    const shouldRun = inView && !bg.hidden && !document.hidden && !reducedMotion.matches && !intro;
+    if (!shouldRun || field?.context.isContextLost()) {
+      if (frameId !== null) cancelAnimationFrame(frameId);
+      frameId = null;
+      lastDraw = null;
+      if (reducedMotion.matches) bg.classList.remove('is-live');
+      stats?.reset('Dither: paused');
+      return;
     }
+    if (field) {
+      if (frameId === null) frameId = requestAnimationFrame(frame);
+    } else if (!initializing) {
+      initializing = true;
+      createField(bg, sync, waveReference).then((result) => {
+        if (!result) {
+          stats?.reset('Dither: static (WebGL 2 unavailable)');
+          return;
+        }
+        field = result;
+        sync();
+      }).catch((error) => {
+        stats?.reset('Dither: static (initialization failed)');
+        console.warn('Could not initialize the dither field:', error);
+      });
+    }
+  }
+
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(([entry]) => {
+      inView = entry.isIntersecting && entry.intersectionRatio >= 0.01;
+      sync();
+    }, { threshold: 0.01 }).observe(bg);
+  }
+  const invalidateSize = () => { needsResize = true; };
+  if ('ResizeObserver' in window) {
+    const observer = new ResizeObserver(invalidateSize);
+    observer.observe(bg);
+    if (waveReference) observer.observe(waveReference);
   } else {
-    uniforms.uMouse.value.set(pointer.x, pointer.y, 0, 0);
+    window.addEventListener('resize', invalidateSize);
   }
-
-  lastPointer = { ...pointer, time: now };
-});
-
-document.addEventListener('pointerleave', () => {
-  lastPointer = null;
-  uniforms.uMouse.value.set(-1, -1, 0, 0);
-});
-
-const clock = new THREE.Clock();
-
-// Performance monitoring
-let frameCount = 0;
-let lastTime = performance.now();
-const stats = {
-  fps: 0,
-  renderTime: 0,
-  resolution: '0x0',
-  pixels: 0,
-};
-
-// Add stats display to page
-const statsDiv = document.createElement('div');
-statsDiv.id = 'dither-stats';
-statsDiv.style.cssText = `
-  position: fixed;
-  top: 10px;
-  left: 10px;
-  background: rgba(0, 0, 0, 0.7);
-  color: #0f0;
-  font-family: monospace;
-  font-size: 12px;
-  padding: 8px;
-  z-index: 9999;
-  display: none;
-  white-space: pre;
-  line-height: 1.4;
-`;
-document.body.appendChild(statsDiv);
-
-// Toggle stats with 'S' key
-document.addEventListener('keydown', (e) => {
-  if (e.key === 's' || e.key === 'S') {
-    statsDiv.style.display = statsDiv.style.display === 'none' ? 'block' : 'none';
-  }
-  // Debug: Press M to toggle marquee
-  if (e.key === 'm' || e.key === 'M') {
-    const marquee = document.querySelector('[data-tech-stack-marquee]');
-    if (marquee) {
-      marquee.style.display = marquee.style.display === 'none' ? 'block' : 'none';
-      console.log('[DEBUG] Marquee toggled:', marquee.style.display !== 'none');
-    }
-  }
-  // Debug: Press A to toggle Motion animations
-  if (e.key === 'a' || e.key === 'A') {
-    const animated = document.querySelectorAll('[style*="will-change"]');
-    animated.forEach(el => {
-      el.style.willChange = el.style.willChange === 'none' ? 'opacity, transform' : 'none';
-    });
-    console.log('[DEBUG] Animations toggled');
-  }
-});
-
-function animate() {
-  const frameStart = performance.now();
-
-  uniforms.uTime.value = clock.getElapsedTime();
-  renderer.render(scene, camera);
-
-  const frameEnd = performance.now();
-  stats.renderTime = frameEnd - frameStart;
-
-  frameCount++;
-  const elapsed = frameEnd - lastTime;
-
-  if (elapsed >= 1000) {
-    stats.fps = Math.round((frameCount * 1000) / elapsed);
-    stats.resolution = `${canvas.width}x${canvas.height}`;
-    stats.pixels = (canvas.width * canvas.height / 1000000).toFixed(2);
-
-    statsDiv.textContent = `FPS: ${stats.fps}
-Render: ${stats.renderTime.toFixed(2)}ms
-Res: ${stats.resolution}
-Mpx: ${stats.pixels}`;
-
-    frameCount = 0;
-    lastTime = frameEnd;
-  }
-
-  requestAnimationFrame(animate);
+  new MutationObserver(() => {
+    invalidateSize();
+    sync();
+  }).observe(bg, { attributes: true, attributeFilter: ['hidden'] });
+  document.addEventListener('visibilitychange', sync);
+  document.addEventListener('talson-logo-ready', sync);
+  reducedMotion.addEventListener('change', sync);
+  sync();
 }
 
-animate();
+function createStats() {
+  const panel = document.createElement('div');
+  panel.id = 'dither-stats';
+  panel.hidden = true;
+  panel.style.cssText = `
+    position: fixed;
+    top: 10px;
+    left: 10px;
+    background: rgba(0, 0, 0, 0.7);
+    color: #0f0;
+    font: 12px/1.4 monospace;
+    padding: 8px;
+    z-index: 9999;
+    white-space: pre;
+  `;
+  document.body.appendChild(panel);
+  let frames = 0;
+  let startedAt = null;
+
+  function reset(message) {
+    frames = 0;
+    startedAt = null;
+    panel.textContent = message;
+  }
+
+  document.addEventListener('keydown', (event) => {
+    const key = event.key.toLowerCase();
+    if (key === 's') {
+      panel.hidden = !panel.hidden;
+      frames = 0;
+      startedAt = null;
+    }
+    if (key === 'm') {
+      const marquee = document.querySelector('[data-tech-stack-marquee]');
+      if (marquee) marquee.style.display = marquee.style.display === 'none' ? 'block' : 'none';
+    }
+    if (key === 'a') {
+      document.querySelectorAll('[style*="will-change"]').forEach((el) => {
+        el.style.willChange = el.style.willChange === 'none' ? 'opacity, transform' : 'none';
+      });
+    }
+  });
+
+  return {
+    get hidden() { return panel.hidden; },
+    reset,
+    record(now, cpuMs, canvas) {
+      if (startedAt === null) startedAt = now;
+      else frames++;
+      const elapsed = now - startedAt;
+      if (elapsed < 1000) return;
+      panel.textContent = [
+        `Dither: ${Math.round(frames * 1000 / elapsed)} FPS`,
+        `CPU submit: ${cpuMs.toFixed(2)}ms`,
+        `Buffer: ${canvas.width} × ${canvas.height}`,
+      ].join('\n');
+      startedAt = now;
+      frames = 0;
+    },
+  };
+}
+
+const aboutDither = document.getElementById('about-dither');
+if (aboutDither) mountDither(aboutDither, { stats: createStats() });
+const contactDither = document.getElementById('contact-dither');
+if (contactDither) mountDither(contactDither, { waveReference: aboutDither });

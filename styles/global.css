@@ -1,3 +1,74 @@
+@view-transition {
+    navigation: auto;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    @view-transition {
+        navigation: none;
+    }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    html[data-project-slide] body > main {
+        view-transition-name: project-content;
+    }
+
+    html[data-project-slide]::view-transition-old(root),
+    html[data-project-slide]::view-transition-old(project-content) {
+        display: none;
+    }
+
+    html[data-project-slide]::view-transition-new(root) {
+        animation: project-chrome-in 500ms linear both;
+        mix-blend-mode: normal;
+    }
+
+    html[data-project-slide]::view-transition-group(project-content) {
+        z-index: 1;
+        animation: none;
+    }
+
+    html[data-project-slide="forward"] {
+        --project-slide-in: 100vw;
+    }
+
+    html[data-project-slide="back"] {
+        --project-slide-in: -25vw;
+    }
+
+    html[data-project-slide]::view-transition {
+        overflow: clip;
+        background-color: var(--background);
+        animation: project-background-color 500ms ease-in-out both;
+    }
+
+    html[data-project-slide]::view-transition-new(project-content) {
+        animation: project-slide-in 500ms cubic-bezier(0.22, 1, 0.36, 1) both;
+        mix-blend-mode: normal;
+    }
+}
+
+@keyframes project-background-color {
+    from { background-color: transparent; }
+    20% { background-color: var(--background); }
+    80%, to { background-color: var(--project-transition-target, var(--background)); }
+}
+
+/* The destination snapshot contains an opaque canvas; reveal it after the color settles. */
+@keyframes project-chrome-in {
+    from, 80% { opacity: 0; }
+    to { opacity: 1; }
+}
+
+@keyframes project-slide-in {
+    from { transform: translateX(var(--project-slide-in)); }
+    to { transform: translateX(0); }
+}
+
+:root {
+    --background: #fffcf5;
+    --box-radius: 5px;
+}
 
 div.email {
     filter: blur(4px);
@@ -14,7 +85,7 @@ div.email:hover {
 }
 
 h3 {
-    font-family: "JetBrains Mono", monospace;
+    font-family: var(--font-mono);
     font-optical-sizing: auto;
     font-weight: 400;
     font-style: normal;
@@ -86,15 +157,10 @@ dialog.peek-panel {
     box-shadow: none;
 }
 
-.peek-shell,
-.peek-card-trigger {
-    border-radius: 1.15rem;
+.peek-shell {
     border: 1px solid rgba(255, 255, 255, 0.22);
     backdrop-filter: blur(16px) saturate(180%);
     -webkit-backdrop-filter: blur(16px) saturate(180%);
-}
-
-.peek-shell {
     --project-modal-bg: rgba(255, 252, 245, 0.96);
     --project-modal-toolbar: rgba(255, 252, 245, 0.98);
     --project-modal-text: var(--text);
@@ -109,10 +175,6 @@ dialog.peek-panel {
     background: var(--project-modal-bg);
     overflow: hidden;
     box-shadow: var(--shadow-elevation-high);
-}
-
-.peek-card-trigger {
-    border-radius: 12px;
 }
 
 .peek-modal-hero {
@@ -225,7 +287,7 @@ dialog.peek-panel {
 }
 
 .peek-badge {
-    font-family: "JetBrains Mono", monospace;
+    font-family: var(--font-mono);
     font-size: 0.7rem;
     letter-spacing: 0.06em;
     text-transform: uppercase;
@@ -398,7 +460,7 @@ dialog.peek-panel {
     letter-spacing: 0.07em;
     margin: 0 0 0.5rem;
     color: var(--project-modal-accent);
-    font-family: "JetBrains Mono", monospace;
+    font-family: var(--font-mono);
     font-weight: 600;
 }
 
@@ -531,37 +593,144 @@ dialog.peek-panel {
     border-radius: 0.5rem;
 }
 
-#projects-mount {
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: 0.85rem;
-    margin-top: 0.75rem;
-    align-items: stretch;
-}
-
-@media (min-width: 560px) {
-    #projects-mount {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
+@media (min-width: 768px) {
+    .layout-container > #projects {
+        width: min(80vw, 1920px);
+        justify-self: center;
     }
 }
 
-.peek-card-trigger {
-    --project-card-primary: rgba(255, 252, 245, 0.06);
-    --project-card-secondary: rgba(255, 252, 245, 0.11);
-    --project-card-accent: var(--accent);
-    --project-card-text: #fffcf5;
-    --project-card-muted: rgba(255, 252, 245, 0.68);
-    --project-card-text-hover: var(--project-card-text);
-    --project-card-muted-hover: var(--project-card-muted);
+.projects-heading {
     display: flex;
-    flex-direction: column;
-    align-items: stretch;
-    justify-content: flex-start;
-    gap: 0;
-    width: 100%;
-    height: 100%;
-    min-width: 0;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 1rem;
+}
+
+#project-filters {
+    position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+    padding: 0.2rem;
+    border: 1px solid #d0d0d0;
+    border-radius: var(--box-radius);
+    corner-shape: squircle;
+    background: #f4f4f4;
+}
+
+#project-filters[hidden],
+.project-list > li[hidden] {
+    display: none;
+}
+
+.project-filter {
+    position: relative;
+    z-index: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 0.3rem 0.65rem;
+    border: 1px solid transparent;
+    border-radius: var(--box-radius);
+    corner-shape: squircle;
+    background: transparent;
+    color: var(--text);
+    font: 600 0.8rem/1.25 var(--font-sans);
+}
+
+.project-filter:hover {
+    padding: 0.3rem 0.65rem;
+    background: #e3e3e3;
+    color: var(--text);
+}
+
+.project-filter[aria-pressed="true"] {
+    background: transparent;
+    border-color: transparent;
+    color: var(--text);
+}
+
+/* One pill glides behind the active button in each group. */
+.tab-indicator {
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 0;
+    border-radius: 9px;
+    background: var(--accent);
+    pointer-events: none;
+}
+
+#project-filters .tab-indicator {
+    border-radius: var(--box-radius);
+    corner-shape: squircle;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .indicator-ready .tab-indicator {
+        transition:
+            transform 280ms cubic-bezier(0.22, 1, 0.36, 1),
+            width 280ms cubic-bezier(0.22, 1, 0.36, 1),
+            height 280ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+}
+
+.project-filter:focus-visible {
+    outline: 2px solid var(--text);
+    outline-offset: 1px;
+}
+
+.project-filter-status {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+#projects-mount {
+    margin-top: 0.75rem;
+}
+
+.project-list {
+    container: project-list / inline-size;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-auto-rows: 1fr;
+    gap: 0.75rem;
+    margin: 0;
     padding: 0;
+    list-style: none;
+}
+
+.project-list > li {
+    display: grid;
+    min-width: 0;
+}
+
+.peek-card-trigger {
+    --project-card-primary: #151515;
+    --project-card-secondary: var(--project-card-primary);
+    --project-card-accent: var(--accent);
+    --project-card-text: #fff;
+    --project-card-text-hover: var(--project-card-text);
+    display: grid;
+    grid-template-columns: clamp(3.25rem, 18%, 5.5rem) minmax(0, 1fr);
+    grid-template-areas:
+        "logo identity"
+        "summary summary";
+    align-content: center;
+    align-items: center;
+    column-gap: clamp(0.75rem, 2.5cqi, 2.5rem);
+    box-sizing: border-box;
+    width: 100%;
+    min-block-size: clamp(18rem, 60cqi, 24rem);
+    min-width: 0;
+    padding: clamp(0.9rem, 3cqi, 2.75rem);
     overflow: hidden;
     background: var(--project-card-primary);
     color: var(--project-card-text);
@@ -580,63 +749,86 @@ dialog.peek-panel {
         transform 0.18s ease;
 }
 
-.peek-card-media {
-    width: 100%;
-    aspect-ratio: 16 / 10;
-    min-height: 108px;
-    border-radius: 0;
-    margin: 0;
-    position: relative;
-    flex: 0 0 auto;
-    background:
-        linear-gradient(
-            to bottom,
-            color-mix(in srgb, var(--project-card-primary), transparent 88%) 0%,
-            var(--project-card-primary) 100%
-        ),
-        var(--project-hero-image, none);
-    background-size: cover;
-    background-position: center;
-    border-bottom: 1px solid color-mix(in srgb, var(--project-card-text), transparent 90%);
+.peek-card-trigger--text-only {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "identity" "summary";
 }
 
-.peek-card-media--empty {
-    background:
-        radial-gradient(
-            circle at 30% 25%,
-            color-mix(in srgb, var(--project-card-accent), transparent 70%),
-            transparent 55%
-        ),
-        linear-gradient(
-            145deg,
-            color-mix(in srgb, var(--project-card-secondary), white 18%),
-            var(--project-card-primary)
-        );
+.peek-card-media {
+    grid-area: logo;
+    display: grid;
+    place-items: center;
+    min-width: 0;
+}
+
+.peek-card-arrow {
+    grid-area: arrow;
+    display: none;
+    font-size: 1.25rem;
+}
+
+@container project-list (min-width: 27rem) {
+    .peek-card-trigger {
+        grid-template-columns: clamp(3.25rem, 18%, 5.5rem) minmax(0, 1fr) auto;
+        grid-template-areas:
+            "logo identity arrow"
+            "summary summary summary";
+    }
+
+    .peek-card-trigger--text-only {
+        grid-template-columns: minmax(0, 1fr) auto;
+        grid-template-areas: "identity arrow" "summary summary";
+    }
+
+    .peek-card-arrow {
+        display: block;
+    }
+}
+
+@container project-list (min-width: 48rem) {
+    .peek-card-trigger {
+        grid-template-columns: clamp(6rem, 15%, 12rem) minmax(0, 2fr) minmax(0, 3fr) auto;
+        grid-template-areas: "logo identity summary arrow";
+        min-block-size: clamp(28rem, 48cqi, 34rem);
+    }
+
+    .peek-card-trigger--text-only {
+        grid-template-columns: minmax(0, 2fr) minmax(0, 3fr) auto;
+        grid-template-areas: "identity summary arrow";
+    }
+
+    .peek-card-trigger .peek-card-summary {
+        margin-block-start: 0;
+    }
 }
 
 .peek-card-logo {
-    position: absolute;
-    top: 12px;
-    left: 12px;
-    right: auto;
-    max-height: 96px;
+    width: 100%;
     max-width: 220px;
-    width: auto;
-    height: auto;
+    height: clamp(3rem, 9cqi, 7rem);
+    aspect-ratio: auto;
     object-fit: contain;
-    filter: drop-shadow(0 2px 8px rgba(0, 0, 0, 0.28));
+    filter: drop-shadow(0 0 1px color-mix(in srgb, currentColor 55%, transparent));
 }
 
 .peek-card-body {
+    grid-area: identity;
     display: flex;
     flex-direction: column;
     align-items: flex-start;
     gap: 0.3rem;
-    width: 100%;
-    flex: 1 1 auto;
-    padding: 0.85rem 0.95rem 1rem;
-    box-sizing: border-box;
     min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.peek-card-summary {
+    grid-area: summary;
+    min-width: 0;
+    max-width: 56ch;
+    margin: 1.25rem 0 0;
+    font-size: clamp(1rem, 1.9cqi, 1.2rem);
+    line-height: 1.6;
+    overflow-wrap: anywhere;
 }
 
 .peek-card-trigger:hover {
@@ -651,43 +843,40 @@ dialog.peek-panel {
         0 2px 4px rgba(0, 0, 0, 0.08),
         0 14px 32px rgba(0, 0, 0, 0.14);
     transform: translateY(-3px);
-    padding: 0;
-}
-
-.peek-card-trigger:hover .peek-card-type,
-.peek-card-trigger:hover .peek-card-sub {
-    color: var(--project-card-muted-hover);
 }
 
 .peek-card-trigger:focus-visible {
-    outline: 2px solid var(--project-card-accent);
-    outline-offset: 2px;
+    outline: 2px solid currentColor;
+    outline-offset: -4px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .peek-card-trigger {
+        transition: none;
+    }
+
+    .peek-card-trigger:hover {
+        transform: none;
+    }
 }
 
 .peek-card-type {
-    font-family: "JetBrains Mono", monospace;
-    font-size: 0.65rem;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
     letter-spacing: 0.08em;
     text-transform: uppercase;
-    color: var(--project-card-muted);
 }
 
 .peek-card-title {
-    font-size: 1.02rem;
+    font-size: clamp(1.25rem, 2.4cqi, 2rem);
     font-weight: 600;
     line-height: 1.25;
     margin-top: 0.05rem;
-    color: var(--project-card-accent);
 }
 
 .peek-card-sub {
-    font-size: 0.82rem;
+    font-size: 1rem;
     line-height: 1.45;
-    color: var(--project-card-muted);
-    display: -webkit-box;
-    -webkit-line-clamp: 2;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
 }
 
 .peek-card-meta {
@@ -695,12 +884,11 @@ dialog.peek-panel {
     width: 100%;
 }
 
-/* Tag pills on cards (same markup as project window). Single line: extra
-   tech collapses into a "+N" chip so tall stacks can't grow the card. */
+/* Keep the +N cap, but let the visible chips wrap in narrow columns. */
 .peek-card-meta .tag-row {
     list-style: none;
     display: flex;
-    flex-wrap: nowrap;
+    flex-wrap: wrap;
     justify-content: flex-start;
     align-items: center;
     gap: 0.35rem;
@@ -708,12 +896,11 @@ dialog.peek-panel {
     padding: 0;
     min-width: 0;
     width: 100%;
-    overflow: hidden;
 }
 
 .peek-card-meta .tag {
     --tag: var(--project-card-accent, var(--primary));
-    font-family: "JetBrains Mono", monospace;
+    font-family: var(--font-mono);
     font-size: 0.62rem;
     line-height: 1.2;
     padding: 3px 8px;
@@ -723,22 +910,29 @@ dialog.peek-panel {
     color: color-mix(in srgb, var(--tag) 70%, black);
     flex: 0 1 auto;
     min-width: 0;
-    max-width: 9rem;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    max-width: 100%;
 }
 
 .peek-card-meta .tag--more {
     flex: 0 0 auto;
     border-style: dashed;
     background: transparent;
-    color: var(--project-card-muted);
+    color: inherit;
 }
 
 .peek-error {
     margin: 0.5rem 0 0;
     color: rgba(255, 252, 245, 0.75);
+}
+
+/* Hide the text cursor over selectable text; it reappears while clicking and
+   dragging a selection. */
+body {
+    cursor: default;
+}
+
+:is(p, h1, h2, h3, h4, h5, h6, li, dd, dt, span, small, strong, em):active {
+    cursor: text;
 }
 
 .tech-stack-marquee {
@@ -748,7 +942,7 @@ dialog.peek-panel {
     overflow-y: hidden;
     scrollbar-width: none;
     -ms-overflow-style: none;
-    cursor: ew-resize;
+    cursor: col-resize;
     -webkit-mask-image: linear-gradient(
         to right,
         transparent,
@@ -796,7 +990,6 @@ dialog.peek-panel {
 .tech-stack-item span {
     font-size: 0.68rem;
     line-height: 1.2;
-    color: rgba(255, 252, 245, 0.82);
     white-space: nowrap;
 }
 
@@ -815,197 +1008,6 @@ dialog.peek-panel {
     z-index: 2;
 }
 
-.contact-flip-wrap {
-    perspective: 1200px;
-    position: fixed;
-    top: 50px;
-    right: 100px;
-    width: 170px;
-    height: 62px;
-    z-index: 50;
-    transition:
-        width 320ms cubic-bezier(0.22, 1, 0.36, 1),
-        height 320ms cubic-bezier(0.22, 1, 0.36, 1);
-    animation: contactCardSlideIn 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
-    animation-delay: 1000ms;
-}
-
-.contact-flip-wrap.is-open {
-    width: min(430px, 52vw);
-    height: 240px;
-}
-
-.contact-flip-button {
-    width: 100%;
-    height: 100%;
-    display: block;
-    cursor: pointer;
-    border-radius: 0.35rem;
-    outline: none;
-}
-
-.contact-flip-button:focus-visible {
-    box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent), white 35%);
-}
-
-.contact-flip-scene {
-    position: relative;
-    display: block;
-    width: 100%;
-    height: 100%;
-    transform-style: preserve-3d;
-    transition: transform 520ms cubic-bezier(0.22, 1, 0.36, 1);
-    will-change: transform;
-}
-
-.contact-flip-button:not(.is-open):hover .contact-flip-scene {
-    transform: translateY(-1px);
-}
-
-.contact-flip-button.is-open .contact-flip-scene {
-    transform: rotateX(-180deg);
-}
-
-.contact-flip-tilt {
-    position: relative;
-    display: block;
-    width: 100%;
-    height: 100%;
-    transform-style: preserve-3d;
-    will-change: transform;
-}
-
-.contact-card-face {
-    position: absolute;
-    inset: 0;
-    border-radius: 0;
-    backface-visibility: hidden;
-    -webkit-backface-visibility: hidden;
-    box-shadow: var(--card-shadow-x, 0px) var(--card-shadow-y, 18px) 42px
-        color-mix(in srgb, #000, transparent 80%);
-    transition: box-shadow 120ms linear;
-}
-
-.contact-flip-button:hover .contact-card-face {
-    box-shadow: var(--card-shadow-x, 0px) calc(var(--card-shadow-y, 18px) + 4px)
-        54px color-mix(in srgb, #000, transparent 76%);
-}
-
-.contact-card-front {
-    border: 1px solid rgba(255, 252, 245, 0.24);
-    background: #141414;
-    color: #fffcf5;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    align-items: flex-start;
-    gap: 0.15rem;
-    padding: 0.6rem 0.7rem;
-}
-
-.contact-card-front strong {
-    font-size: 0.95rem;
-    line-height: 1.1;
-}
-
-.contact-card-front small {
-    font-size: 0.68rem;
-    color: rgba(255, 252, 245, 0.72);
-}
-
-.contact-card-back {
-    transform: rotateX(180deg);
-    border: 1px solid rgba(36, 36, 36, 0.18);
-    color: #1f1f1f;
-    background:
-        linear-gradient(
-            to bottom,
-            rgba(255, 255, 255, 0.985),
-            rgba(247, 242, 231, 0.98)
-        ),
-        repeating-linear-gradient(
-            0deg,
-            rgba(0, 0, 0, 0.014) 0px,
-            rgba(0, 0, 0, 0.014) 1px,
-            rgba(255, 255, 255, 0) 1px,
-            rgba(255, 255, 255, 0) 4px
-        ),
-        url(../assets/min/noise.svg);
-    background-size: auto, auto, 180px;
-    overflow: hidden;
-}
-
-.contact-card-content {
-    position: absolute;
-    inset: 18px;
-    display: flex;
-    flex-direction: column;
-    gap: 0.26rem;
-    transform-style: preserve-3d;
-    z-index: 2;
-}
-
-.contact-card-content h3 {
-    margin: 0 0 0.2rem;
-    font-size: 1.15rem;
-    line-height: 1.15;
-    color: #1e1e1e;
-}
-
-.contact-card-content p {
-    margin: 0;
-    font-size: 0.84rem;
-    color: rgba(30, 30, 30, 0.74);
-}
-
-.contact-card-detail {
-    font-size: 0.74rem;
-    color: rgba(30, 30, 30, 0.62);
-    margin-bottom: 0.15rem;
-}
-
-.contact-card-content a {
-    width: fit-content;
-    font-size: 0.82rem;
-    color: #0d5f40;
-    text-decoration: none;
-    padding: 0;
-    margin: 0.04rem 0;
-    background: transparent;
-    border-radius: 0;
-}
-
-.contact-card-content a:hover {
-    color: #083a27;
-    background: transparent;
-}
-
-.contact-card-glare {
-    position: absolute;
-    inset: -25%;
-    z-index: 1;
-    pointer-events: none;
-    opacity: 0.35;
-    mix-blend-mode: soft-light;
-    background: radial-gradient(
-        circle at var(--glare-x, 50%) var(--glare-y, 50%),
-        rgba(255, 255, 255, 0.9) 0%,
-        rgba(255, 255, 255, 0.15) 28%,
-        rgba(255, 255, 255, 0) 62%
-    );
-}
-
-@keyframes contactCardSlideIn {
-    from {
-        opacity: 0;
-        transform: translateX(120px);
-    }
-    to {
-        opacity: 1;
-        transform: translateX(0);
-    }
-}
-
 .experience-list {
     margin-top: 0.8rem;
     display: grid;
@@ -1020,6 +1022,7 @@ dialog.peek-panel {
 
 /* --- Skills tabs --- */
 .skills-tabs {
+    position: relative;
     display: flex;
     flex-wrap: wrap;
     gap: 0.4rem;
@@ -1031,6 +1034,8 @@ dialog.peek-panel {
 }
 
 .skills-tab {
+    position: relative;
+    z-index: 1;
     flex: 1 1 auto;
     min-width: 0;
     height: 34px;
@@ -1065,15 +1070,15 @@ dialog.peek-panel {
 
 .skills-tab.is-active {
     color: #151515;
-    background: var(--accent);
-    border-color: var(--accent);
+    background: transparent;
+    border-color: transparent;
 }
 
 .skills-tab.is-active:hover,
 .skills-tab.is-active:focus-visible {
     color: #151515;
-    background: var(--accent);
-    border-color: var(--accent);
+    background: transparent;
+    border-color: transparent;
     height: 34px;
     padding: 0 0.75rem;
 }
@@ -1090,6 +1095,7 @@ dialog.peek-panel {
     padding-right: 0.15rem;
     scrollbar-width: thin;
     scrollbar-color: color-mix(in srgb, var(--accent) 55%, transparent) transparent;
+    cursor: row-resize;
 }
 
 .skills-panel::-webkit-scrollbar {
@@ -1120,25 +1126,40 @@ dialog.peek-panel {
 }
 
 @media (min-width: 768px) {
+    #skills {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .skills-panels {
+        display: grid;
+        grid-template-rows: minmax(0, 1fr);
+        flex: 1;
+        min-height: 16.5rem;
+        /* Fill the About card's row without letting the longest tab set its height. */
+        contain: size;
+    }
+
     .skills-panel {
-        max-height: 16.5rem;
+        max-height: none;
     }
 }
 
 .skill-row {
     display: grid;
-    gap: 0.4rem;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0.6rem;
     padding: 0.65rem 0.7rem;
     border-radius: 10px;
     border: 1px solid rgba(255, 252, 245, 0.1);
     background: rgba(255, 252, 245, 0.04);
 }
 
-.skill-row-main {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 0.75rem;
+.skill-logo {
+    inline-size: 1.75rem;
+    block-size: 1.75rem;
+    object-fit: contain;
 }
 
 .skill-name {
@@ -1149,7 +1170,7 @@ dialog.peek-panel {
 
 .skill-years {
     flex: 0 0 auto;
-    font-family: "JetBrains Mono", monospace;
+    font-family: var(--font-mono);
     font-size: 0.68rem;
     letter-spacing: 0.04em;
     color: color-mix(in srgb, var(--accent) 70%, #fffcf5);
@@ -1158,9 +1179,23 @@ dialog.peek-panel {
 
 .skill-projects {
     display: flex;
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
     gap: 0.35rem;
     align-items: center;
+    min-width: 0;
+    overflow: hidden;
+}
+
+.skill-more {
+    flex: 0 0 auto;
+    padding: 0 0.35rem;
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    color: color-mix(in srgb, var(--accent) 70%, #fffcf5);
+}
+
+.skill-project[hidden] {
+    display: none;
 }
 
 .skill-project {
@@ -1232,6 +1267,9 @@ dialog.peek-panel {
     }
 }
 
+#tech-stack {
+    color: var(--text);
+}
 .about-blurb {
     margin: 0.35rem 0 0.55rem;
     font-size: 1em;
@@ -1245,33 +1283,7 @@ dialog.peek-panel {
         }
 
 #tech-stack {
-    align-self: start;
-}
-
-@media (max-width: 900px) {
-    .contact-flip-wrap {
-        right: 22px;
-        top: 88px;
-    }
-
-    .contact-flip-wrap.is-open {
-        width: min(340px, calc(100vw - 44px));
-    }
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .contact-flip-scene {
-        transition: none !important;
-    }
-
-    .contact-flip-wrap {
-        animation: none !important;
-    }
-
-    .contact-flip-tilt,
-    .contact-card-content [data-depth] {
-        transition: none !important;
-    }
+    color: var(--text);
 }
 
 dialog input {
@@ -1296,14 +1308,17 @@ dialog input {
     margin-top: 0.75rem;
 }
 
-#github-link:hover {
-    background-color: #08872b;
-}
-
-#linkedin-link:hover {
-    background-color: #0077b5;
-}
-
-#bluesky-link:hover {
-    background-color: #00a1ff;
+/* Surface corners; keep avatars and pill-shaped chips unchanged. */
+.card,
+.peek-shell,
+.peek-card-trigger,
+.peek-links a,
+.peek-gallery img,
+.skills-tabs,
+.skills-tab,
+.skill-row,
+.experience-item,
+dialog {
+    border-radius: var(--box-radius);
+    corner-shape: squircle;
 }

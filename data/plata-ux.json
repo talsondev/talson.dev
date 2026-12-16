@@ -2,31 +2,82 @@
   "projectType": "ux",
   "slug": "plata-ux",
   "title": "Plata",
-  "company": "SAIT",
+  "company": "SAIT · Design Studio",
   "role": "CTO",
-  "duration": "3 Months",
-  "challenge": "Half of Generation Z lack the necessary financial literacy, fueling a cycle of financial instability and hindering their financial progress and goals.",
-  "methods": [
-    "User Testing",
-    "Feedback Collection",
-    "Feedback Analysis",
-    "Iterative Improvement",
-    "Stakeholder Review",
-    "MoSCoW Matrix"
-  ],
-  "persona": "Financially curious Gen Z first-time money managers who want to learn the basics but won't sit through dense, jargon-heavy lessons to get there.",
-  "keyInsight": "Gen Z will make up one-third of the global population and 27% of the workforce within a year, yet nearly half lack the financial literacy needed to break the cycle of financial instability. With competitors split between free education apps and paid budgeting tools, Plata fills the gap by being a free platform pairing personalized learning with practical money tools for Gen Z.",
-  "usabilityResults": "Our primary research with 35+ Gen Z respondents confirmed both the need and the shape of the solution. Every respondent acknowledged the importance of financial literacy, yet 66.7% said they face hurdles in attaining it, and 61.1% rated their own financial knowledge a middling 3 out of 5 — aware enough to know what they don't know, but without a clear path forward.\n\nJust as importantly, respondents told us how they want to learn: 77.8% want personalized advice, 66.7% asked for simplified, jargon-free language, and 92% preferred short videos and interactive modules over traditional formats. When asked which app features mattered most, they prioritized (1) personalized onboarding, (2) interactive learning modules, and (3) budgeting tools; a ranking that directly drove what we chose to design and build this semester.",
-  "designChanges": "We translated the research directly into Plata's three core features. Personalized Onboarding walks new users from welcome and account creation through phone verification, legal disclaimers, and two personalization questionnaires that tailor the experience before they reach their dashboard. Interactive Learning Modules turn the survey findings into a course library filterable by topic (Business, Debt Management, Investments, Retirement), built around short, engaging video lessons like \"Debt Management with Chris\" and \"Investing with your TFSA,\" with visible course progress. Financial Tools gives users a personalized budgeting dashboard — a monthly budget breakdown by category, plus an activity feed viewable weekly, monthly, quarterly, or yearly.\n\nThe design itself evolved from end-to-end user flows to low-fidelity wireframes to high-fidelity mockups in Plata's green-and-orange brand identity, organized around a five-tab navigation (Home, Tools, Courses, Goals, Social). Building on that foundation, community groups emerged as our next major milestone, with early wireframes already exploring group feeds, posts, and discussions to bring peer learning into the app.",
-  "metric": "App usage duration + frequency, Goal setting, User reviews",
+  "duration": "12 weeks",
+  "summary": "A mobile app concept that pairs short, jargon-free financial lessons with personalized onboarding and practical budgeting tools for Gen Z.",
+  "challenge": "How might we help Gen Z build confidence with budgeting, saving, and investing without making them work through jargon or guess which advice to trust?",
+  "methods": ["Survey research", "Secondary research", "User Testing", "Iterative Improvement", "Stakeholder Review", "MoSCoW Matrix"],
+  "persona": "Gen Z first-time money managers who want to learn the basics without dense lessons or the assumption that they already know where to start.",
+  "keyInsight": "Survey responses highlighted three barriers: deciding which financial advice to trust, understanding unfamiliar terms, and finding a clear starting point.",
+  "usabilityResults": "Our research combined a 39-participant survey with secondary research. Respondents wanted relatable examples and short, interactive lessons. Budgeting tools, personalized advice, and interactive learning modules were the most requested features reported in the case study.",
+  "designChanges": "We turned those priorities into personalized onboarding, a library of short lessons, and a budgeting dashboard. Onboarding asks users about their goals, prior experience, and risk tolerance before recommending content. The learning library groups lessons by topic, and the tools area gives users a monthly budget breakdown and an activity feed. Community discussion was explored as a future feature, not shipped functionality.",
+  "metric": "Return visits, completed goals, and user feedback would help evaluate whether the app supports continued learning.",
   "userFlow": "https://www.figma.com/design/a2tWsgE6coTYSqvUXW8WT4/Plata-Design-File?node-id=1-7",
   "wireframes": "https://www.figma.com/design/a2tWsgE6coTYSqvUXW8WT4/Plata-Design-File?node-id=1-7",
   "prototypes": "https://www.figma.com/proto/a2tWsgE6coTYSqvUXW8WT4/Plata-Design-File?node-id=1-8&t=I6Hmu6gz2JiulGgS-1",
   "styleGuide": "https://www.figma.com/design/a2tWsgE6coTYSqvUXW8WT4/Plata-Design-File?node-id=1-9",
-  "heroBackgroundImage": "/assets/plata-ux/hero.avif",
-  "heroBackgroundVideo": "/assets/plata-ux/hero.mp4",
+  "heroBackgroundImage": "/assets/plata-ux/case-study-hero.png",
   "logoImage": "/assets/plata-ux/logo.avif",
   "colorPrimary": "#90c73e",
   "colorSecondary": "#000000",
-  "colorAccent": "#f6861f"
+  "colorAccent": "#f6861f",
+  "caseStudy": {
+    "headline": "Financial literacy that feels approachable",
+    "overview": "Plata was a 12-week design studio project at SAIT. Rather than building another crash course, our team designed a mobile experience around relatable advice, short lessons, and tools that give new money managers somewhere to start.",
+    "year": "2024",
+    "industry": "Finance",
+    "metricLabel": "How we’d measure success",
+    "tools": ["Figma", "FigJam", "Google Forms"],
+    "heroAlt": "Plata project overview by Chris Nicdao, with the app's welcome screen shown on a phone",
+    "heroWidth": 2224,
+    "heroHeight": 1244,
+    "findings": [
+      { "value": "39", "label": "survey participants" },
+      { "value": "66.7%", "label": "reported barriers to becoming financially literate" },
+      { "value": "72.2%", "label": "wanted relatable examples" },
+      { "value": "92%", "label": "preferred short videos or interactive modules" }
+    ],
+    "priorities": [
+      { "value": "87.2%", "label": "Budgeting tools" },
+      { "value": "76.9%", "label": "Personalized advice" },
+      { "value": "66.7%", "label": "Interactive learning modules" }
+    ],
+    "stages": [
+      {
+        "title": "User flow",
+        "body": "The flow separates returning users from first-time sign-ups. New users verify their account, review disclosures, and answer a few questions before reaching their dashboard.",
+        "images": [
+          { "src": "/assets/plata-ux/onboarding-flow.png", "width": 1024, "height": 255, "alt": "Onboarding flow from welcome and account creation through personalization to the dashboard" }
+        ]
+      },
+      {
+        "title": "Low-fidelity wireframes",
+        "body": "The early screens lay out sign-up, phone verification, and the personalization steps. The team could review the sequence before committing to a visual design.",
+        "images": [
+          { "src": "/assets/plata-ux/onboarding-wireframes.png", "width": 1024, "height": 369, "alt": "Nine grayscale wireframes showing the sequence of onboarding screens" }
+        ]
+      },
+      {
+        "title": "High-fidelity prototype",
+        "body": "The prototype uses short prompts and a progress indicator to make setup feel manageable. Each answer helps tailor the learning experience.",
+        "images": [
+          { "src": "/assets/plata-ux/welcome.png", "width": 288, "height": 512, "alt": "Plata welcome screen with sign-up and login buttons", "caption": "Welcome" },
+          { "src": "/assets/plata-ux/financial-goals.png", "width": 237, "height": 512, "alt": "Onboarding screen for selecting financial goals", "caption": "Financial goals" },
+          { "src": "/assets/plata-ux/financial-experience.png", "width": 237, "height": 512, "alt": "Onboarding screen with a slider for prior financial experience", "caption": "Financial experience" },
+          { "src": "/assets/plata-ux/risk-tolerance.png", "width": 237, "height": 512, "alt": "Onboarding screen with five risk tolerance options", "caption": "Risk tolerance" }
+        ]
+      }
+    ],
+    "nextSteps": [
+      "Test the early wireframes with first-time users before refining the prototype.",
+      "Explore more engaging onboarding interactions while checking accessibility against WCAG.",
+      "Invite survey participants to co-design sessions and validate how they interpret key patterns."
+    ],
+    "credit": {
+      "label": "Chris Nicdao’s Plata case study",
+      "url": "https://cnicdao.com/work/plata",
+      "note": "Chris Nicdao led survey design and documented the onboarding flow, wireframes, and prototype. Research figures and design artifacts are credited to his writeup; Plata was a team project."
+    }
+  }
 }

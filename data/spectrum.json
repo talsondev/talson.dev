@@ -1,10 +1,13 @@
 {
   "projectType": "website",
+  "websiteLayout": "e-commerce",
   "slug": "spectrum",
   "title": "Spectrum Home Plans",
   "company": "Spectrum Design and Drafting Studios Ltd.",
   "status": "Live",
   "liveUrl": "https://spectrumhomeplans.com",
+  "tagline": "A storefront for browsing and buying architectural home plans.",
+  "commerceFeatures": ["Browseable home-plan catalog", "Stripe checkout", "Customer accounts and dashboards", "Admin dashboard for managing inventory"],
   "problem": "Spectrum’s old site ran on aging hosting with a broken Stripe checkout. The owner needed a modern storefront for home plans — browseable inventory, reliable payments, and room to grow online revenue without another fragile rebuild.",
   "solution": "I rebuilt the product from scratch as a typed full-stack app: Astro + React on the front end, Fastify and Prisma/PostgreSQL on the back end, Clerk for auth, and Stripe for checkout. Plan images, user/admin dashboards, and SSR keep the experience fast while the business scales. The project is in active development toward public pre-release.",
   "stack": [

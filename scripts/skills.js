@@ -1,4 +1,5 @@
-import { getLoadedProjects, openProjectBySlug } from "./projects.js";
+import { getLoadedProjects, moveIndicator, trackIndicator } from "./projects.js";
+import { escapeHtml, projectHref } from "./project-data.mjs";
 
 const SKILLS_URL = "./data/skills.json";
 
@@ -109,16 +110,24 @@ function shortTitle(project) {
     return t;
 }
 
-function escapeHtml(s) {
-    return String(s ?? "")
-        .replaceAll("&", "\u0026amp;")
-        .replaceAll("<", "\u0026lt;")
-        .replaceAll(">", "\u0026gt;")
-        .replaceAll('"', "\u0026quot;");
-}
 
 function projectsForSkill(skill, projects) {
     return projects.filter((p) => projectMatchesSkill(p, skill, tokensOf(p)));
+}
+
+/* Skill logos come from the tech-stack asset set; aliases map skill names to
+   differently named files. Skills without a matching svg fall back to text. */
+const SKILL_LOGOS = {
+    html: "html5",
+    css: "css3",
+    javascript: "js",
+    "express.js": "expressjs",
+    "motion & animation": "motion",
+};
+
+function skillLogoSlug(name) {
+    const key = String(name || "").trim().toLowerCase();
+    return SKILL_LOGOS[key] || key.replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
 }
 
 function renderSkillRow(skill, projects) {
@@ -128,18 +137,55 @@ function renderSkillRow(skill, projects) {
         ? related
               .map(
                   (p) =>
-                      `<button type="button" class="skill-project" data-open-project-slug="${escapeHtml(p.slug)}" title="Open ${escapeHtml(p.title)}">${escapeHtml(shortTitle(p))}</button>`
+                      `<a class="skill-project" href="${projectHref(p.slug)}" title="${escapeHtml(p.title)}">${escapeHtml(shortTitle(p))}</a>`
               )
               .join("")
         : `<span class="skill-project-empty">No linked projects yet</span>`;
+    const slug = skillLogoSlug(skill.name);
 
     return `<li class="skill-row">
-  <div class="skill-row-main">
-    <strong class="skill-name">${escapeHtml(skill.name)}</strong>
-    ${years ? `<span class="skill-years">${escapeHtml(years)}</span>` : ""}
-  </div>
+  <img class="skill-logo" src="assets/stack_svgs/${escapeHtml(slug)}.svg" alt="${escapeHtml(skill.name)}" title="${escapeHtml(skill.name)}" loading="lazy" data-name="${escapeHtml(skill.name)}">
   <div class="skill-projects" aria-label="Projects using ${escapeHtml(skill.name)}">${chips}</div>
+  ${years ? `<span class="skill-years">${escapeHtml(years)}</span>` : ""}
 </li>`;
+}
+
+/* Swap a skill logo for its text name when the svg is missing. */
+function watchSkillLogos(list) {
+    list.querySelectorAll(".skill-logo").forEach((img) => {
+        img.addEventListener("error", () => {
+            const name = document.createElement("strong");
+            name.className = "skill-name";
+            name.textContent = img.dataset.name || img.alt;
+            img.replaceWith(name);
+        }, { once: true });
+    });
+}
+
+/* Show as many project chips as the row fits, collapsing the rest into a
+   "+N" count — the same behavior as the project-card tag rows. */
+export function fitSkillProjects(container) {
+    if (!container || !container.clientWidth) return;
+    const chips = [...container.querySelectorAll(".skill-project")];
+    chips.forEach((chip) => { chip.hidden = false; });
+    container.querySelector(".skill-more")?.remove();
+    if (!chips.length) return;
+
+    const more = document.createElement("span");
+    more.className = "skill-more";
+    more.setAttribute("aria-hidden", "true");
+    container.append(more);
+    let visible = chips.length;
+    while (visible > 0 && container.scrollWidth > container.clientWidth) {
+        visible -= 1;
+        chips[visible].hidden = true;
+        more.textContent = `+${chips.length - visible}`;
+    }
+    if (visible === chips.length) more.remove();
+}
+
+function fitSkillRows(scope) {
+    scope?.querySelectorAll(".skills-panel:not([hidden]) .skill-projects").forEach(fitSkillProjects);
 }
 
 function renderShell(root, data) {
@@ -199,10 +245,12 @@ function renderLists(data, projects) {
         if (!list) continue;
         const skills = Array.isArray(cat.skills) ? cat.skills : [];
         list.innerHTML = skills.map((s) => renderSkillRow(s, projects)).join("");
+        watchSkillLogos(list);
     }
+    fitSkillRows(document);
 }
 
-function activateTab(root, tabId) {
+export function activateTab(root, tabId) {
     root.querySelectorAll("[data-skills-tab]").forEach((tab) => {
         const on = tab.dataset.skillsTab === tabId;
         tab.classList.toggle("is-active", on);
@@ -215,6 +263,9 @@ function activateTab(root, tabId) {
         panel.classList.toggle("is-active", on);
         panel.hidden = !on;
     });
+
+    moveIndicator(root.querySelector(".skills-tabs"), root.querySelector(".skills-tab.is-active"));
+    fitSkillRows(root);
 }
 
 function initTabs(root) {
@@ -242,20 +293,14 @@ function initTabs(root) {
         activateTab(root, order[next]);
         tabs.find((t) => t.dataset.skillsTab === order[next])?.focus();
     });
+
+    const group = root.querySelector(".skills-tabs");
+    if (group) {
+        moveIndicator(group, group.querySelector(".skills-tab.is-active"));
+        trackIndicator(group, () => moveIndicator(group, group.querySelector(".skills-tab.is-active")));
+    }
 }
 
-function initProjectChips(root) {
-    root.addEventListener("click", (e) => {
-        const btn = e.target instanceof Element ? e.target.closest("[data-open-project-slug]") : null;
-        if (!btn) return;
-        e.preventDefault();
-        const slug = btn.getAttribute("data-open-project-slug");
-        if (!slug) return;
-        if (openProjectBySlug(slug, btn)) {
-            document.getElementById("projects")?.scrollIntoView({ behavior: "smooth", block: "nearest" });
-        }
-    });
-}
 
 async function loadSkillsConfig() {
     const res = await fetch(SKILLS_URL);
@@ -279,11 +324,19 @@ async function initSkills() {
 
     renderShell(root, data);
     initTabs(root);
-    initProjectChips(root);
 
     const paint = () => renderLists(data, getLoadedProjects());
     paint();
     document.addEventListener("projects:ready", paint);
+
+    let fitFrame = null;
+    window.addEventListener("resize", () => {
+        if (fitFrame !== null) return;
+        fitFrame = requestAnimationFrame(() => {
+            fitFrame = null;
+            fitSkillRows(root);
+        });
+    });
 }
 
 if (document.readyState === "loading") {

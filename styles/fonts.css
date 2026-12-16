@@ -1,87 +1,35 @@
-@import url('https://fonts.googleapis.com/css2?family=Geist+Pixel&display&family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display&family=JetBrains+Mono:ital,wght@0,100..800;1,100..800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Geist:ital,wght@0,100..900;1,100..900&family=Geist+Mono:wght@100..900&family=Geist+Pixel&family=Inter:ital,wght@0,100..900;1,100..900&display=swap');
 
-.jersey-10 {
-  font-family: "Jersey 10", sans-serif;
-  font-weight: 400;
-  font-size: 1em;
-  font-style: oblique;
+:root {
+    --font-sans: "Geist", system-ui, sans-serif;
+    --font-mono: "Geist Mono", ui-monospace, monospace;
+    --font-ux: "Inter", var(--font-sans);
 }
 
 .geist-pixel-accent {
-  font-family: "Geist Pixel", sans-serif;
-  font-optical-sizing: auto;
-  font-weight: 400;
-  font-size: 1.5em;
-  font-style: oblique;
-  font-variation-settings:
-    "ELSH" 78;
+    font-family: "Geist Pixel", var(--font-sans);
+    font-optical-sizing: auto;
+    font-weight: 400;
+    font-size: 1.5em;
+    font-style: oblique;
+    font-variation-settings: "ELSH" 78;
 }
 
-.poppins-light {
-    font-family: "Poppins", sans-serif;
-    font-weight: 100;
-    font-style: normal;
-}
-
-.poppins-regular {
-    font-family: "Poppins", sans-serif;
+.geist-regular {
+    font-family: var(--font-sans);
     font-weight: 400;
     font-style: normal;
 }
 
-.poppins-medium {
-    font-family: "Poppins", sans-serif;
+.geist-medium {
+    font-family: var(--font-sans);
     font-weight: 500;
     font-style: normal;
 }
 
-.poppins-semibold {
-    font-family: "Poppins", sans-serif;
-    font-weight: 600;
-    font-style: normal;
-}
-
-.poppins-bold {
-    font-family: "Poppins", sans-serif;
-    font-weight: 700;
-    font-style: normal;
-}
-
-.poppins-black {
-    font-family: "Poppins", sans-serif;
-    font-weight: 900;
-    font-style: normal;
-}
-
-.poppins-extralight-italic {
-    font-family: "Poppins", sans-serif;
-    font-weight: 200;
-    font-style: italic;
-}
-
-.poppins-regular-italic {
-    font-family: "Poppins", sans-serif;
-    font-weight: 400;
-    font-style: italic;
-}
-
-.playfair-regular-italic {
-    font-family: "Playfair Display", serif;
-    font-optical-sizing: auto;
-    font-weight: 700;
-    font-style: italic;
-}
-
-.playfair-small-italic {
-    font-family: "Playfair Display", serif;
+.geist-light-italic {
+    font-family: var(--font-sans);
     font-optical-sizing: auto;
     font-weight: 200;
-    font-style: italic;
-}
-
-.jetbrains-regular {
-    font-family: "JetBrains Mono", monospace;
-    font-optical-sizing: auto;
-    font-weight: 400;
     font-style: italic;
 }
